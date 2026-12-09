@@ -102,7 +102,15 @@ export function VaultsPage() {
           ) : vaults.error ? (
             <Alert severity="error">{errorMessage(vaults.error)}</Alert>
           ) : (
-            <Stack spacing={1.5} sx={{ maxWidth: 640, mx: "auto", width: "100%" }}>
+            <Stack
+              spacing={2}
+              sx={{
+                width: "100%",
+                maxWidth: 680,
+                mx: "auto",
+                my: !open && list.length <= 2 ? "auto" : 0,
+              }}
+            >
               <SectionCard sx={{ p: 1, gap: 0 }}>
                 {list.map((v) => (
                   <VaultRow

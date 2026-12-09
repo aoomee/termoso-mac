@@ -94,7 +94,7 @@ function BackupCard() {
 
 function SignInCard({ onOutcome }: { onOutcome: (o: LoginOutcome) => void }) {
   return (
-    <SectionCard title={tr("Sign in to sync")} sx={{ maxWidth: 480 }}>
+    <SectionCard title={tr("Sign in to sync")}>
       <Typography variant="body2" color="text.secondary">
         {tr(
           "Sync is optional. When you sign in, your vaults are encrypted on this device before they leave it — the server only ever sees ciphertext.",
@@ -115,7 +115,7 @@ function PendingCard({
   onOutcome: (o: LoginOutcome | null) => void;
 }) {
   return (
-    <SectionCard title={pendingTitle(pending)} sx={{ maxWidth: 480 }}>
+    <SectionCard title={pendingTitle(pending)}>
       <PendingForm pending={pending} onOutcome={onOutcome} />
     </SectionCard>
   );
@@ -567,7 +567,7 @@ export function AccountPage() {
 
   return (
     <PageBody>
-      <Stack spacing={1.5} sx={{ maxWidth: 760 }}>
+      <Stack spacing={2} sx={{ width: "100%", maxWidth: 680, mx: "auto" }}>
         {status.isPending ? (
           <Loading />
         ) : (

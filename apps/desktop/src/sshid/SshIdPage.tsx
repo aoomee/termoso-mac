@@ -85,7 +85,16 @@ export function SshIdPage() {
   return (
     <Page>
       <PageBody>
-        <Box sx={{ maxWidth: 760, display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Box
+          sx={{
+            width: "100%",
+            maxWidth: 680,
+            mx: "auto",
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
+          }}
+        >
           {!v.signedIn ? (
             <SignedOut />
           ) : v.profile === null ? (

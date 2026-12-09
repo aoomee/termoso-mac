@@ -86,27 +86,60 @@ export function SettingsPage() {
     <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
       <Box
         sx={{
-          width: 200,
+          width: 216,
           flexShrink: 0,
+          bgcolor: "surface.lowest",
           borderRight: 1,
           borderColor: "border.light",
-          py: 1,
-          px: 1,
+          py: 2.25,
+          px: 1.5,
+          display: "flex",
+          flexDirection: "column",
           overflowY: "auto",
         }}
       >
-        <List dense disablePadding>
-          {PAGES.map((p) => (
-            <ListItemButton
-              key={p.id}
-              selected={page === p.id}
-              onClick={() => setSettingsPage(p.id)}
-              sx={{ "& .MuiListItemIcon-root": { minWidth: 32, "& svg": { fontSize: 18 } } }}
-            >
-              <ListItemIcon>{p.icon}</ListItemIcon>
-              <ListItemText primary={tr(p.label)} />
-            </ListItemButton>
-          ))}
+        <Typography variant="subtitle1" sx={{ px: 1.5, pb: 1.5, fontWeight: 600 }}>
+          {tr("Settings")}
+        </Typography>
+        <List dense disablePadding sx={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          {PAGES.map((p) => {
+            const active = page === p.id;
+            return (
+              <ListItemButton
+                key={p.id}
+                selected={active}
+                onClick={() => setSettingsPage(p.id)}
+                sx={(t) => ({
+                  mb: 0,
+                  flexShrink: 0,
+                  minHeight: 38,
+                  px: 1.75,
+                  borderRadius: "999px",
+                  transition: "background-color 140ms, box-shadow 140ms, color 140ms",
+                  "& .MuiListItemIcon-root": {
+                    minWidth: 32,
+                    color: active ? "primary.main" : "text.secondary",
+                    "& svg": { fontSize: 18 },
+                  },
+                  "& .MuiListItemText-primary": {
+                    fontWeight: active ? 600 : 500,
+                    color: active ? "text.primary" : "text.secondary",
+                  },
+                  "&.Mui-selected": {
+                    bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
+                    boxShadow:
+                      "0 1px 3px rgba(15, 23, 42, 0.07), 0 0 0 1px var(--mui-palette-border-light)",
+                    "&:hover": {
+                      bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
+                    },
+                  },
+                })}
+              >
+                <ListItemIcon>{p.icon}</ListItemIcon>
+                <ListItemText primary={tr(p.label)} />
+              </ListItemButton>
+            );
+          })}
         </List>
       </Box>
       {page === "team" ? (
@@ -148,7 +181,16 @@ function PreferencesPage({
 
   return (
     <PageBody>
-      <Box sx={{ maxWidth: 760, display: "flex", flexDirection: "column", gap: 1.5 }}>
+      <Box
+        sx={{
+          width: "100%",
+          maxWidth: 680,
+          mx: "auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+        }}
+      >
         {page === "security" && <SecurityPage s={s} update={update} />}
         {page === "general" && <General s={s} update={update} />}
         {page === "terminal" && <Terminal s={s} update={update} />}
@@ -1004,13 +1046,13 @@ export function SettingsDialog() {
       slotProps={{
         paper: {
           sx: {
-            width: "min(1040px, 94vw)",
-            height: "min(720px, 90vh)",
+            width: "min(960px, 92vw)",
+            height: "min(660px, 86vh)",
             display: "flex",
             flexDirection: "column",
             bgcolor: "surface.base",
             backgroundImage: "none",
-            borderRadius: "22px",
+            borderRadius: "24px",
             overflow: "hidden",
           },
         },
@@ -1022,7 +1064,7 @@ export function SettingsDialog() {
           onClick={closeSettings}
           aria-label={tr("Close settings")}
           size="small"
-          sx={{ position: "absolute", top: 10, right: 10 }}
+          sx={{ position: "absolute", top: 14, right: 14, width: 30, height: 30 }}
         >
           <CloseRoundedIcon fontSize="small" />
         </IconButton>

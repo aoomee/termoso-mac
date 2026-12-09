@@ -2,7 +2,6 @@ import type { HTMLAttributes } from "react";
 import {
   Box,
   Button,
-  ButtonGroup,
   CircularProgress,
   IconButton,
   InputAdornment,
@@ -234,7 +233,7 @@ export function EntityCard({
           px: dense ? 1.25 : 1.5,
           py: dense ? 0.75 : 1.25,
           minHeight: dense ? 48 : 64,
-          borderRadius: 2,
+          borderRadius: "18px",
           bgcolor: "surface.high",
           border: 1,
           borderColor: "border.light",
@@ -371,7 +370,7 @@ export function SectionCard({
           bgcolor: "surface.high",
           border: 1,
           borderColor: "border.light",
-          borderRadius: 2,
+          borderRadius: "18px",
           p: 2,
           display: "flex",
           flexDirection: "column",
@@ -575,35 +574,83 @@ export function SplitButton({
   disabled?: boolean;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const contained = variant === "contained";
   return (
     <>
-      <ButtonGroup
-        variant={variant === "tonal" ? "contained" : variant}
-        color={color}
-        disabled={disabled}
-        disableElevation
+      <Box
         sx={{
-          borderRadius: "12px",
+          display: "inline-flex",
+          alignItems: "stretch",
+          height: sizes.control,
+          borderRadius: "999px",
           overflow: "hidden",
-          "& .MuiButtonGroup-grouped": { minWidth: 0, borderRadius: 0 },
-          "& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton": {
-            borderRight: "1px solid var(--mui-palette-border-light)",
-          },
+          ...(contained
+            ? {
+                boxShadow: "0 2px 8px rgba(0, 113, 227, 0.22)",
+              }
+            : {
+                bgcolor: "surface.high",
+                border: 1,
+                borderColor: "border.light",
+                boxShadow: "0 1px 2px rgba(15, 23, 42, 0.04)",
+                transition: "border-color 140ms",
+                "&:hover": { borderColor: "border.basic" },
+              }),
         }}
       >
-        <Button variant={variant} startIcon={icon} onClick={onClick}>
+        <Button
+          variant={contained ? "contained" : "text"}
+          color={color}
+          disabled={disabled}
+          startIcon={icon}
+          onClick={onClick}
+          sx={{
+            borderRadius: 0,
+            minHeight: 0,
+            height: "100%",
+            boxShadow: "none",
+            "&:hover": {
+              boxShadow: "none",
+              ...(contained ? {} : { bgcolor: "surface.highest" }),
+            },
+            pl: 1.75,
+            pr: 1.5,
+          }}
+        >
           {label}
         </Button>
+        <Box
+          sx={{
+            width: "1px",
+            alignSelf: "stretch",
+            my: contained ? 0.75 : 0.625,
+            bgcolor: contained ? "rgba(255, 255, 255, 0.24)" : "border.light",
+            flexShrink: 0,
+          }}
+        />
         <Button
-          variant={variant}
+          variant={contained ? "contained" : "text"}
+          color={color}
+          disabled={disabled}
           size="small"
           aria-label={tr("More options")}
           onClick={(e) => setAnchor(e.currentTarget)}
-          sx={{ px: 0.5, minWidth: 28 }}
+          sx={{
+            borderRadius: 0,
+            minHeight: 0,
+            height: "100%",
+            boxShadow: "none",
+            "&:hover": {
+              boxShadow: "none",
+              ...(contained ? {} : { bgcolor: "surface.highest" }),
+            },
+            px: 0.75,
+            minWidth: 32,
+          }}
         >
           <KeyboardArrowDownRoundedIcon fontSize="small" />
         </Button>
-      </ButtonGroup>
+      </Box>
       <ActionMenu anchor={anchor} onClose={() => setAnchor(null)} items={items} />
     </>
   );
@@ -881,7 +928,7 @@ export function SidePanel({
         bgcolor: "surface.base",
         border: 1,
         borderColor: "border.light",
-        borderRadius: "18px",
+        borderRadius: "20px",
         overflow: "hidden",
         my: 1.25,
         mr: 1.25,

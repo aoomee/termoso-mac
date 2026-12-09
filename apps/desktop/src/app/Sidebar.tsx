@@ -70,7 +70,18 @@ export function Sidebar() {
         bgcolor: "surface.lowest",
       }}
     >
-      <List disablePadding sx={{ flex: 1, overflowY: "auto", px: 0.5, pt: 0.5 }}>
+      <List
+        disablePadding
+        sx={{
+          flex: 1,
+          overflowY: "auto",
+          px: 1,
+          pt: 1,
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+        }}
+      >
         {items.map((item) => (
           <NavItem
             key={item.id}
@@ -86,7 +97,19 @@ export function Sidebar() {
           />
         ))}
       </List>
-      <Box sx={{ px: 0.5, pb: 0.5, pt: 1, mt: 0.5, borderTop: 1, borderColor: "border.light" }}>
+      <Box
+        sx={{
+          px: 1,
+          pb: 1,
+          pt: 1.25,
+          mt: 0.5,
+          borderTop: 1,
+          borderColor: "border.light",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+        }}
+      >
         <NavItem
           item={{
             id: "settings",
@@ -99,7 +122,7 @@ export function Sidebar() {
         <Tooltip title={footerTip(account)} placement="right">
           <ListItemButton
             onClick={() => goToSettings("account")}
-            sx={{ mt: 0.5, py: 0.75, gap: 1.25, alignItems: "center" }}
+            sx={{ mb: 0, py: 0.75, px: 1.5, gap: 1.25, alignItems: "center", borderRadius: "16px" }}
           >
             <FooterIcon account={account} />
             <Box sx={{ minWidth: 0 }}>
@@ -136,10 +159,11 @@ function NavItem({
       selected={selected}
       onClick={onClick}
       sx={(t) => ({
-        my: 0.375,
+        mb: 0,
+        flexShrink: 0,
         minHeight: 38,
-        px: 1.5,
-        borderRadius: "12px",
+        px: 1.75,
+        borderRadius: "999px",
         transition: "background-color 140ms, box-shadow 140ms, color 140ms",
         "&.Mui-selected": {
           bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
