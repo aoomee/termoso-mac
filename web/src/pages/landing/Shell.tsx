@@ -19,11 +19,13 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Link as RouterLink } from "react-router";
 
 import { Logo } from "@/components/Logo";
+import { LanguageToggle } from "@/layout/LanguageToggle";
 import { ThemeToggle } from "@/layout/ThemeToggle";
 import { useAuthState } from "@/auth/store";
 import { useServerInfo } from "@/api/hooks";
+import { tr, trx } from "@/i18n";
 
-export const REPO = "https://github.com/termoso/termoso";
+export const REPO = "https://github.com/aoomee/termoso-mac";
 export const RELEASES = `${REPO}/releases/latest`;
 export const README = `${REPO}#readme`;
 export const SELF_HOSTING = `${REPO}/blob/main/docs/SELF_HOSTING.md`;
@@ -119,10 +121,12 @@ export function Card({ children, sx }: { children: ReactNode; sx?: Record<string
     <Box
       sx={{
         bgcolor: "surface.base",
-        borderRadius: 3,
+        borderRadius: 2.25,
         p: { xs: 3, md: 3.5 },
         border: 1,
         borderColor: "border.light",
+        boxShadow: (t) =>
+          t.palette.mode === "light" ? "0 1px 3px rgba(15, 23, 42, 0.04)" : "none",
         ...sx,
       }}
     >
@@ -158,11 +162,11 @@ export function LandingHeader() {
           <Logo size={26} />
           <Stack direction="row" spacing={0.5} sx={{ ml: 5, display: { xs: "none", md: "flex" } }}>
             {[
-              ["Product", "/#product"],
-              ["Security", "/#security"],
-              ["Self-hosting", "/#self-hosting"],
-              ["Download", "/#download"],
-              ["FAQ", "/#faq"],
+              [tr("Product"), "/#product"],
+              [tr("Security"), "/#security"],
+              [tr("Self-hosting"), "/#self-hosting"],
+              [tr("Download"), "/#download"],
+              [tr("FAQ"), "/#faq"],
             ].map(([label, href]) => (
               <Button key={href} href={href} variant="text" sx={{ color: "text.secondary" }}>
                 {label}
@@ -171,7 +175,7 @@ export function LandingHeader() {
             {info.data?.docs !== false &&
               (info.data?.docs_url ? (
                 <Button href={info.data.docs_url} variant="text" sx={{ color: "text.secondary" }}>
-                  Docs
+                  {tr("Docs")}
                 </Button>
               ) : (
                 <Button
@@ -180,7 +184,7 @@ export function LandingHeader() {
                   variant="text"
                   sx={{ color: "text.secondary" }}
                 >
-                  Docs
+                  {tr("Docs")}
                 </Button>
               ))}
             <Button
@@ -194,9 +198,10 @@ export function LandingHeader() {
             </Button>
           </Stack>
           <Box sx={{ flex: 1 }} />
+          <LanguageToggle />
           <ThemeToggle />
           <IconButton
-            aria-label="Open menu"
+            aria-label={tr("Open menu")}
             onClick={() => setMenuOpen(true)}
             sx={{ ml: 0.5, display: { xs: "inline-flex", md: "none" } }}
           >
@@ -204,12 +209,12 @@ export function LandingHeader() {
           </IconButton>
           {session ? (
             <CabinetButton to="/account" variant="contained" sx={{ ml: 1 }}>
-              Open cabinet
+              {tr("Open cabinet")}
             </CabinetButton>
           ) : (
             <>
               <CabinetButton to="/login" variant="text" sx={{ ml: 1 }}>
-                Log in
+                {tr("Log in")}
               </CabinetButton>
               {registrationOpen && (
                 <CabinetButton
@@ -217,7 +222,7 @@ export function LandingHeader() {
                   variant="contained"
                   sx={{ display: { xs: "none", sm: "inline-flex" } }}
                 >
-                  Sign up
+                  {tr("Sign up")}
                 </CabinetButton>
               )}
             </>
@@ -230,17 +235,17 @@ export function LandingHeader() {
           <Box sx={{ display: "flex", alignItems: "center", px: 2, py: 1 }}>
             <Logo size={24} />
             <Box sx={{ flex: 1 }} />
-            <IconButton aria-label="Close menu" onClick={() => setMenuOpen(false)}>
+            <IconButton aria-label={tr("Close menu")} onClick={() => setMenuOpen(false)}>
               <CloseRoundedIcon />
             </IconButton>
           </Box>
           <List>
             {[
-              ["Product", "/#product"],
-              ["Security", "/#security"],
-              ["Self-hosting", "/#self-hosting"],
-              ["Download", "/#download"],
-              ["FAQ", "/#faq"],
+              [tr("Product"), "/#product"],
+              [tr("Security"), "/#security"],
+              [tr("Self-hosting"), "/#self-hosting"],
+              [tr("Download"), "/#download"],
+              [tr("FAQ"), "/#faq"],
             ].map(([label, href]) => (
               <ListItemButton
                 key={href}
@@ -257,7 +262,7 @@ export function LandingHeader() {
                 {...(info.data?.docs_url ? { href: info.data.docs_url } : { to: "/docs" })}
                 onClick={() => setMenuOpen(false)}
               >
-                <ListItemText primary="Docs" />
+                <ListItemText primary={tr("Docs")} />
               </ListItemButton>
             )}
             <ListItemButton component="a" href={REPO} target="_blank" rel="noreferrer">
@@ -272,7 +277,7 @@ export function LandingHeader() {
                 to="/account"
                 onClick={() => setMenuOpen(false)}
               >
-                <ListItemText primary="Open cabinet" />
+                <ListItemText primary={tr("Open cabinet")} />
               </ListItemButton>
             ) : (
               <>
@@ -281,7 +286,7 @@ export function LandingHeader() {
                   to="/login"
                   onClick={() => setMenuOpen(false)}
                 >
-                  <ListItemText primary="Log in" />
+                  <ListItemText primary={tr("Log in")} />
                 </ListItemButton>
                 {registrationOpen && (
                   <ListItemButton
@@ -289,7 +294,7 @@ export function LandingHeader() {
                     to="/signup"
                     onClick={() => setMenuOpen(false)}
                   >
-                    <ListItemText primary="Sign up" />
+                    <ListItemText primary={tr("Sign up")} />
                   </ListItemButton>
                 )}
               </>
@@ -317,34 +322,33 @@ export function LandingFooter() {
           <Box sx={{ gridColumn: { xs: "1 / -1", md: "auto" } }}>
             <Logo size={24} />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, maxWidth: 300 }}>
-              Software should report to you, not on you. Free, open source, self-hosted.
+              {tr("Software should report to you, not on you. Free, open source, self-hosted.")}
             </Typography>
           </Box>
           {(
             [
               {
-                title: "Product",
+                title: tr("Product"),
                 links: [
-                  ["Download", RELEASES],
-                  ["Releases", `${REPO}/releases`],
-                  ["Security", "/#security"],
+                  [tr("Download"), RELEASES],
+                  [tr("Releases"), `${REPO}/releases`],
+                  [tr("Security"), "/#security"],
                 ],
               },
               {
-                title: "Self-hosting",
+                title: tr("Self-hosting"),
                 links: [
-                  ["Quick start", README],
+                  [tr("Quick start"), README],
                   ["Docker Compose", `${REPO}/blob/main/deploy/docker-compose.yml`],
-                  ["Self-hosting guide", SELF_HOSTING],
+                  [tr("Self-hosting guide"), SELF_HOSTING],
                 ],
               },
               {
-                title: "Project",
+                title: tr("Project"),
                 links: [
                   ["GitHub", REPO],
-                  ["Issues", `${REPO}/issues`],
-                  ["Sponsor", "/sponsor"],
-                  ["License (AGPL-3.0)", `${REPO}/blob/main/LICENSE`],
+                  [tr("Issues"), `${REPO}/issues`],
+                  [tr("License (AGPL-3.0)"), `${REPO}/blob/main/LICENSE`],
                 ],
               },
             ] as { title: string; links: [string, string][] }[]
@@ -376,12 +380,19 @@ export function LandingFooter() {
           color="text.disabled"
           sx={{ display: "block", mt: 5, pt: 3, borderTop: 1, borderColor: "border.light" }}
         >
-          {info.data ? `${info.data.name} · server v${info.data.version}` : "Termoso"} · AGPL-3.0 ·
-          No cookies, no trackers.
+          {trx("{v1} · AGPL-3.0 · No cookies, no trackers.", {
+            v1: info.data
+              ? tr("{name} · server v{version}", {
+                  name: info.data.name,
+                  version: info.data.version,
+                })
+              : tr("Termoso"),
+          })}
         </Typography>
         <Typography variant="caption" color="text.disabled" sx={{ display: "block", mt: 1 }}>
-          Termius is a trademark of Termius Corporation. Termoso is an independent project, not
-          affiliated with or endorsed by Termius.
+          {tr(
+            "Termius is a trademark of Termius Corporation. Termoso is an independent project, not affiliated with or endorsed by Termius.",
+          )}
         </Typography>
       </Container>
     </Box>

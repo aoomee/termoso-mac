@@ -28,10 +28,16 @@ export function Section({
       sx={{
         mb: 2,
         bgcolor: "surface.high",
-        borderRadius: 2.5,
+        borderRadius: 2.25,
+        border: 1,
+        borderColor: "border.light",
+        boxShadow: (t) =>
+          t.palette.mode === "light" ? "0 1px 3px rgba(15, 23, 42, 0.04)" : "none",
         overflow: "hidden",
         scrollMarginTop: 72,
-        ...(danger && { boxShadow: (t) => `inset 0 0 0 1px ${t.palette.error.main}40` }),
+        ...(danger && {
+          borderColor: (t) => `${t.palette.error.main}55`,
+        }),
       }}
     >
       <Box

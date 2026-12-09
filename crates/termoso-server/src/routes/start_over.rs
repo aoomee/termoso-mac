@@ -112,7 +112,7 @@ pub async fn request(
     let request_token = codes::put_flow(&state, P_REQUEST, &flow, REQUEST_TTL).await?;
     if let Some(u) = &user {
         let code = codes::issue_for(&state, P_CODE, &request_token, &u.id, REQUEST_TTL).await?;
-        send_code_email(&state, &u.email, "account reset", &code, REQUEST_TTL).await?;
+        send_code_email(&state, &u.email, "重置账号", &code, REQUEST_TTL).await?;
         users::security_event(
             &state,
             u.id,
@@ -202,20 +202,20 @@ pub async fn confirm(
     let name = &state.cfg.server_name;
     let when = scheduled_for.format("%Y-%m-%d %H:%M").to_string();
     let email = crate::mail::Email::new(
-        format!("{name}: account reset scheduled"),
-        "Account reset scheduled",
+        format!("{name}：已安排账号重置"),
+        "账号重置已排期",
     )
-    .preheader(format!("Your {name} vault will be erased on {when} UTC unless you cancel."))
+    .preheader(format!("除非你取消，否则你在 {name} 上的保险库将于 {when} UTC 被清空。"))
     .paragraph(format!(
-        "Someone — hopefully you — asked to reset your {name} account because the password and the recovery phrase are lost."
+        "有人（希望是你本人）因丢失密码与恢复短语，申请重置你的 {name} 账号。"
     ))
     .paragraph(format!(
-        "What this does: on {when} UTC the reset can be completed. It permanently destroys every host, key, identity, snippet and setting stored in your encrypted vault and signs out every device. {name} does not have a key to decrypt that data, so it cannot be recovered — not by you, not by us."
+        "重置影响：在 {when} UTC 之后即可完成重置。重置会永久销毁你加密保险库中的所有主机、密钥、身份凭据、代码片段与设置，并退出所有设备的登录状态。{name} 并不持有解密密钥，因此数据销毁后任何人都无法恢复。"
     ))
-    .button("Cancel this reset", &cancel_url)
-    .secondary(format!("To go ahead after the waiting period ({hours} h), open"), &finish_url)
-    .outro("Nothing changes until the reset is completed. Cancelling also works from any device that is still signed in.")
-    .note("If this was not you, cancel now — the request came from someone who knows your email address, so consider changing passwords you reuse elsewhere.");
+    .button("取消本次重置", &cancel_url)
+    .secondary(format!("等待期（{hours} 小时）结束后如需继续重置，请打开"), &finish_url)
+    .outro("在完成重置前，账号数据不会发生任何变化。你也可以在任意已登录设备上取消重置。")
+    .note("如果这不是你本人的操作，请立即取消——发起该请求的人知道你的邮箱地址，建议同步修改你在其他网站复用的密码。");
     if let Some(mailer) = &state.mailer {
         mailer
             .send(&user.email, &email)
@@ -290,8 +290,8 @@ pub async fn cancel(
     users::notify(
         &state,
         &user.email,
-        "account reset cancelled",
-        "The scheduled reset of your account was cancelled. Nothing was changed.",
+        "账号重置已取消",
+        "你账号的重置计划已取消，没有任何数据被更改。",
     )
     .await;
     Ok(NoContent)
@@ -313,8 +313,8 @@ pub async fn cancel_authenticated(
     users::notify(
         &state,
         &user.email,
-        "account reset cancelled",
-        "The scheduled reset of your account was cancelled from a signed-in device. Nothing was changed.",
+        "账号重置已取消",
+        "你账号的重置计划已从已登录设备取消，没有任何数据被更改。",
     )
     .await;
     Ok(NoContent)
@@ -450,10 +450,8 @@ pub async fn finish(
     users::notify(
         &state,
         &user.email,
-        "account reset completed",
-        "Your account was reset: the previous encrypted vault was destroyed, a new password and \
-         recovery phrase are in place, and every device was signed out. Team vaults you belong to \
-         need their access re-granted by a team admin.",
+        "账号重置已完成",
+        "你的账号已完成重置：旧加密保险库已被销毁，新的密码与恢复短语已生效，所有设备均已退出登录。你所属的团队保险库需要由团队管理员重新授权访问。",
     )
     .await;
     let peers: Vec<Uuid> = team_peers.into_iter().map(|(id,)| id).collect();

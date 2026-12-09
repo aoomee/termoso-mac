@@ -316,9 +316,9 @@ pub async fn use_secret(
     notify_team(
         &state,
         team_id,
-        &format!("Break-glass used in {team}"),
+        &format!("团队 {team} 已启用紧急访问"),
         &format!(
-            "{who} redeemed the break-glass secret of the team \"{team}\" and is an admin for the next {hours} hours.\n\nReason: {reason}\n\nIf this is unexpected, end it now: Team → Break-glass → End."
+            "{who} 使用了团队“{team}”的紧急访问密钥，将在接下来的 {hours} 小时内拥有管理员权限。\n\n原因：{reason}\n\n如果此操作异常，请立即前往：团队 → 紧急访问 → 结束。"
         ),
     )
     .await;

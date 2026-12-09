@@ -4,21 +4,27 @@
 
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from "react";
 import { ru } from "./ru";
+import { zh } from "./zh";
 
 /** `system` follows the OS / webview locale. */
-export type Language = "system" | "en" | "ru";
-export type Locale = "en" | "ru";
+export type Language = "system" | "en" | "ru" | "zh";
+export type Locale = "en" | "ru" | "zh";
 
-export const LANGUAGES: readonly Language[] = ["system", "en", "ru"];
+export const LANGUAGES: readonly Language[] = ["system", "en", "ru", "zh"];
 
 /** Names shown in the language picker, each in its own language. */
-export const LOCALE_NAMES: Record<Locale, string> = { en: "English", ru: "Русский" };
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: "English",
+  ru: "Русский",
+  zh: "简体中文",
+};
 
 const STORAGE_KEY = "termoso.language";
 
 const TABLES: Record<Locale, Readonly<Record<string, string>> | undefined> = {
   en: undefined,
   ru,
+  zh,
 };
 
 export type Vars = Record<string, string | number>;
@@ -44,7 +50,9 @@ export function systemLocale(): Locale {
         ? navigator.languages
         : [navigator.language];
   for (const tag of tags) {
-    if (tag.toLowerCase().startsWith("ru")) return "ru";
+    const lower = tag.toLowerCase();
+    if (lower.startsWith("zh")) return "zh";
+    if (lower.startsWith("ru")) return "ru";
   }
   return "en";
 }
@@ -59,11 +67,13 @@ function apply() {
   locale = setting === "system" ? systemLocale() : setting;
   table = TABLES[locale];
   plurals = new Intl.PluralRules(locale);
-  if (typeof document !== "undefined") document.documentElement.lang = locale;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : locale;
+  }
 }
 apply();
 
-/** The stored preference (`system` | `en` | `ru`). */
+/** The stored preference (`system` | `en` | `ru` | `zh`). */
 export function language(): Language {
   return setting;
 }
@@ -141,7 +151,8 @@ export function trn(count: number, one: string, other: string, vars?: Vars): str
   const translated = table?.[other];
   if (translated === undefined) return interpolate(count === 1 ? one : other, all);
   const forms = translated.split("|");
-  const order = locale === "ru" ? ["one", "few", "many"] : ["one", "other"];
+  const order =
+    locale === "ru" ? ["one", "few", "many"] : locale === "zh" ? ["other"] : ["one", "other"];
   const i = order.indexOf(plurals.select(count));
   const form = forms[i === -1 ? forms.length - 1 : Math.min(i, forms.length - 1)] ?? other;
   return interpolate(form, all);

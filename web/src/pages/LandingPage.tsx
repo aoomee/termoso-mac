@@ -24,10 +24,10 @@ import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
-import { Link as RouterLink } from "react-router";
 import { useAuthState } from "@/auth/store";
 import { useServerInfo } from "@/api/hooks";
-import { emerald, monoFontFamily } from "@/theme/theme";
+import { msg, tr, trx } from "@/i18n";
+import { accent, monoFontFamily } from "@/theme/theme";
 
 import {
   CabinetButton,
@@ -41,145 +41,189 @@ import {
   SELF_HOSTING,
 } from "./landing/Shell";
 
-const EMAIL = "hello@termoso.dev";
-
-const PLATFORMS = ["Linux", "Windows", "macOS", "Android", "iOS"];
+const PLATFORMS = ["macOS", "Linux", "Windows", "Android", "iOS"];
 
 // ───────────────────────────── content ─────────────────────────────
 
 const terminalPoints = [
   {
-    title: "Connect with one click",
-    text: "Hosts remember address, port, credentials, jump host and proxy. Type to search, press Enter to connect.",
+    title: msg("Connect with one click"),
+    text: msg(
+      "Hosts remember address, port, credentials, jump host and proxy. Type to search, press Enter to connect.",
+    ),
   },
   {
-    title: "Autocomplete and shell history",
-    text: "Shell integration marks every prompt; suggestions come from your own history and snippets, never from a cloud.",
+    title: msg("Autocomplete and shell history"),
+    text: msg(
+      "Shell integration marks every prompt; suggestions come from your own history and snippets, never from a cloud.",
+    ),
   },
   {
-    title: "Tabs, splits and broadcast",
-    text: "Up to sixteen panes per tab with a draggable divider, input broadcast to all of them, tabs you can drag to reorder.",
+    title: msg("Tabs, splits and broadcast"),
+    text: msg(
+      "Up to sixteen panes per tab with a draggable divider, input broadcast to all of them, tabs you can drag to reorder.",
+    ),
   },
   {
-    title: "Themes and fonts",
-    text: "Sixty-four terminal themes, per-host colors, bundled Nerd Fonts, distro icons detected on first login.",
+    title: msg("Themes and fonts"),
+    text: msg(
+      "Sixty-four terminal themes, per-host colors, bundled Nerd Fonts, distro icons detected on first login.",
+    ),
   },
 ];
 
 const teamPoints: { icon: ReactNode; title: string; text: string }[] = [
   {
     icon: <FolderOutlinedIcon />,
-    title: "Shared vaults",
-    text: "Each vault has its own key, sealed to every member's public key. Rotate on removal.",
+    title: msg("Shared vaults"),
+    text: msg(
+      "Each vault has its own key, sealed to every member's public key. Rotate on removal.",
+    ),
   },
   {
     icon: <GroupsOutlinedIcon />,
-    title: "Roles and invites",
-    text: "Owner, manager, member. Invite by email; revoke access from the cabinet at any time.",
+    title: msg("Roles and invites"),
+    text: msg(
+      "Owner, manager, member. Invite by email; revoke access from the cabinet at any time.",
+    ),
   },
   {
     icon: <DevicesOutlinedIcon />,
-    title: "Device approval",
-    text: "A new device signs in only after a confirmation from an already trusted one.",
+    title: msg("Device approval"),
+    text: msg("A new device signs in only after a confirmation from an already trusted one."),
   },
 ];
 
 const tools: { icon: ReactNode; title: string; text: string }[] = [
   {
     icon: <KeyOutlinedIcon />,
-    title: "Keychain",
-    text: "Generate Ed25519, ECDSA and RSA keys, import existing ones, export a public key to a host in one action. Works with your system ssh-agent.",
+    title: msg("Keychain"),
+    text: msg(
+      "Generate Ed25519, ECDSA and RSA keys, import existing ones, export a public key to a host in one action. Works with your system ssh-agent.",
+    ),
   },
   {
     icon: <SwapHorizOutlinedIcon />,
-    title: "SFTP and port forwarding",
-    text: "Two-pane SFTP with queued transfers and permissions editing. Local, remote and dynamic tunnels with live status.",
+    title: msg("SFTP and port forwarding"),
+    text: msg(
+      "Two-pane SFTP with queued transfers and permissions editing. Local, remote and dynamic tunnels with live status.",
+    ),
   },
   {
     icon: <CodeOutlinedIcon />,
-    title: "Snippets and logs",
-    text: "Snippet packages with variables, run straight into a live session. Session logs with bookmarks, stored where you decide.",
+    title: msg("Snippets and logs"),
+    text: msg(
+      "Snippet packages with variables, run straight into a live session. Session logs with bookmarks, stored where you decide.",
+    ),
   },
 ];
 
 const security: { icon: ReactNode; title: string; text: string }[] = [
   {
     icon: <LockOutlinedIcon />,
-    title: "End-to-end encrypted",
-    text: "Hosts, keys and passwords are encrypted on your device with XChaCha20-Poly1305. The server only ever stores ciphertext.",
+    title: msg("End-to-end encrypted"),
+    text: msg(
+      "Hosts, keys and passwords are encrypted on your device with XChaCha20-Poly1305. The server only ever stores ciphertext.",
+    ),
   },
   {
     icon: <ShieldOutlinedIcon />,
-    title: "OPAQUE sign-in",
-    text: "Your password is never sent anywhere — not even hashed. TOTP, security keys and a 24-word recovery key on top.",
+    title: msg("OPAQUE sign-in"),
+    text: msg(
+      "Your password is never sent anywhere — not even hashed. TOTP, security keys and a 24-word recovery key on top.",
+    ),
   },
   {
     icon: <VisibilityOffOutlinedIcon />,
-    title: "Zero telemetry",
-    text: "No analytics, crash reporting or hidden network calls. Metrics are opt-in and visible only to whoever runs the server.",
+    title: msg("Zero telemetry"),
+    text: msg(
+      "No analytics, crash reporting or hidden network calls. Metrics are opt-in and visible only to whoever runs the server.",
+    ),
   },
   {
     icon: <DnsOutlinedIcon />,
-    title: "Your server, your rules",
-    text: "One Docker Compose file: PostgreSQL, Redis, S3-compatible storage. Or use the free cloud. Or stay entirely offline.",
+    title: msg("Your server, your rules"),
+    text: msg(
+      "One Docker Compose file: PostgreSQL, Redis, S3-compatible storage. Or use the free cloud. Or stay entirely offline.",
+    ),
   },
   {
     icon: <HistoryOutlinedIcon />,
-    title: "Auditable by design",
-    text: "AGPL-3.0. Every request the client makes is in the repository; the protocol is documented and testable.",
+    title: msg("Auditable by design"),
+    text: msg(
+      "AGPL-3.0. Every request the client makes is in the repository; the protocol is documented and testable.",
+    ),
   },
   {
     icon: <KeyOutlinedIcon />,
-    title: "Post-quantum ready",
-    text: "ML-KEM hybrid key exchange for SSH where the server supports it, with a badge in the tab so you can see it.",
+    title: msg("Post-quantum ready"),
+    text: msg(
+      "ML-KEM hybrid key exchange for SSH where the server supports it, with a badge in the tab so you can see it.",
+    ),
   },
 ];
 
 const steps = [
   {
     n: "01",
-    title: "Deploy the server",
-    text: "Clone the repository, set a few environment variables and start the stack.",
+    title: msg("Deploy the server"),
+    text: msg("Clone the repository, set a few environment variables and start the stack."),
     code: "docker compose up -d",
   },
   {
     n: "02",
-    title: "Create an account",
-    text: "Sign up in this cabinet. Your password never leaves the browser; keep the recovery key somewhere safe.",
+    title: msg("Create an account"),
+    text: msg(
+      "Sign up in this cabinet. Your password never leaves the browser; keep the recovery key somewhere safe.",
+    ),
     code: null,
   },
   {
     n: "03",
-    title: "Connect the app",
-    text: "Install the desktop or mobile app, point it at your server URL and sign in. Hosts sync encrypted.",
+    title: msg("Connect the app"),
+    text: msg(
+      "Install the desktop or mobile app, point it at your server URL and sign in. Hosts sync encrypted.",
+    ),
     code: null,
   },
 ];
 
 const faq = [
   {
-    q: "Is Termoso free?",
-    a: "Yes. The client and the server are open source under AGPL-3.0. There are no tiers, seats or paid features; the same build serves one person and a whole team.",
+    q: msg("Is Termoso free?"),
+    a: msg(
+      "Yes. The client and the server are open source under AGPL-3.0. There are no tiers, seats or paid features; the same build serves one person and a whole team.",
+    ),
   },
   {
-    q: "Do I need an account?",
-    a: "No. Every app works fully offline with a local encrypted vault. An account only adds sync between devices and sharing with a team.",
+    q: msg("Do I need an account?"),
+    a: msg(
+      "No. Every app works fully offline with a local encrypted vault. An account only adds sync between devices and sharing with a team.",
+    ),
   },
   {
-    q: "Where is my data stored?",
-    a: "On your device, encrypted. If you sign in, an encrypted copy is kept on the server you chose — your own or the hosted one — and the server cannot decrypt it.",
+    q: msg("Where is my data stored?"),
+    a: msg(
+      "On your device, encrypted. If you sign in, an encrypted copy is kept on the server you chose — your own or the hosted one — and the server cannot decrypt it.",
+    ),
   },
   {
-    q: "Can the server operator read my passwords?",
-    a: "No. Keys are derived from your password on the device and never leave it. What the server receives is ciphertext, plus the metadata needed to sync it.",
+    q: msg("Can the server operator read my passwords?"),
+    a: msg(
+      "No. Keys are derived from your password on the device and never leave it. What the server receives is ciphertext, plus the metadata needed to sync it.",
+    ),
   },
   {
-    q: "Does the app phone home?",
-    a: "Never on its own. The only network calls are to the SSH hosts you connect to, the server you signed in to, and an update check you start yourself.",
+    q: msg("Does the app phone home?"),
+    a: msg(
+      "Never on its own. The only network calls are to the SSH hosts you connect to, the server you signed in to, and an update check you start yourself.",
+    ),
   },
   {
-    q: "What if I lose my password?",
-    a: "Use the 24-word recovery key created at sign-up. Nobody else can reset it for you — that is the point.",
+    q: msg("What if I lose my password?"),
+    a: msg(
+      "Use the 24-word recovery key created at sign-up. Nobody else can reset it for you — that is the point.",
+    ),
   },
 ];
 
@@ -191,11 +235,11 @@ function IconBox({ children }: { children: ReactNode }) {
       sx={{
         width: 40,
         height: 40,
-        borderRadius: 2,
+        borderRadius: 2.5,
         flexShrink: 0,
         display: "grid",
         placeItems: "center",
-        bgcolor: alpha(emerald.main, 0.12),
+        bgcolor: alpha(accent.main, 0.12),
         color: "primary.main",
         "& svg": { fontSize: 22 },
       }}
@@ -300,7 +344,7 @@ function TitleBar({ tabs, active = 0 }: { tabs: string[]; active?: number }) {
             placeItems: "center",
             fontSize: 10,
             fontWeight: 700,
-            boxShadow: `0 0 0 2px var(--mui-palette-surface-lowest), 0 0 0 3px ${emerald.main}`,
+            boxShadow: `0 0 0 2px var(--mui-palette-surface-lowest), 0 0 0 3px ${accent.main}`,
           }}
         >
           A
@@ -336,10 +380,17 @@ const MOCK_HOSTS: { name: string; sub: string; color: string; glyph: string }[] 
 
 /** Hosts screen — the first thing the app shows. */
 function HostsMock() {
-  const nav = ["Hosts", "Keychain", "Port forwarding", "Snippets", "Known hosts", "Logs"];
+  const nav = [
+    tr("Hosts"),
+    tr("Keychain"),
+    tr("Port forwarding"),
+    tr("Snippets"),
+    tr("Known hosts"),
+    tr("Logs"),
+  ];
   return (
     <Window>
-      <TitleBar tabs={["Vaults", "SFTP"]} />
+      <TitleBar tabs={[tr("Vaults"), "SFTP"]} />
       <Box sx={{ display: "flex", minHeight: { xs: 300, md: 340 } }}>
         <Box
           sx={{
@@ -380,14 +431,14 @@ function HostsMock() {
               mb: 2,
             }}
           >
-            Search or type user@host to connect
+            {tr("Search or type user@host to connect")}
           </Box>
           <Typography
             variant="caption"
             color="text.secondary"
             sx={{ display: "block", mb: 1, fontWeight: 600 }}
           >
-            Groups
+            {tr("Groups")}
           </Typography>
           <Box
             sx={{
@@ -398,9 +449,9 @@ function HostsMock() {
             }}
           >
             {[
-              ["Production", "6 hosts"],
-              ["Staging", "3 hosts"],
-              ["Home lab", "4 hosts"],
+              [tr("Production"), tr("6 hosts")],
+              [tr("Staging"), tr("3 hosts")],
+              [tr("Home lab"), tr("4 hosts")],
             ].map(([n, c]) => (
               <Box
                 key={n}
@@ -438,7 +489,7 @@ function HostsMock() {
             color="text.secondary"
             sx={{ display: "block", mb: 1, fontWeight: 600 }}
           >
-            Hosts
+            {tr("Hosts")}
           </Typography>
           <Box
             sx={{
@@ -521,7 +572,7 @@ function TerminalMock() {
   );
   return (
     <Window>
-      <TitleBar tabs={["Vaults", "SFTP", "prod-api-01", "db-primary"]} active={2} />
+      <TitleBar tabs={[tr("Vaults"), "SFTP", "prod-api-01", "db-primary"]} active={2} />
       <Box
         sx={{
           position: "relative",
@@ -591,7 +642,7 @@ function TerminalMock() {
                 display: "flex",
                 justifyContent: "space-between",
                 gap: 2,
-                bgcolor: i === 0 ? alpha(emerald.main, 0.16) : "transparent",
+                bgcolor: i === 0 ? alpha(accent.main, 0.18) : "transparent",
               }}
             >
               <Box component="span">
@@ -614,22 +665,22 @@ function TerminalMock() {
 /** Team vault with members, as seen in the cabinet. */
 function TeamMock() {
   const members: [string, string, string][] = [
-    ["Alex Ivanov", "Owner", "#2BB884"],
-    ["Mia Chen", "Manager", "#5AA9E6"],
-    ["Omar Haddad", "Member", "#F8AA4B"],
-    ["Sara Kim", "Member", "#C86DD7"],
+    ["Alex Ivanov", tr("Owner"), "#0071E3"],
+    ["Mia Chen", tr("Manager"), "#5AA9E6"],
+    ["Omar Haddad", tr("Member"), "#F8AA4B"],
+    ["Sara Kim", tr("Member"), "#C86DD7"],
   ];
   return (
     <Window>
-      <TitleBar tabs={["Vaults", "SFTP"]} />
+      <TitleBar tabs={[tr("Vaults"), "SFTP"]} />
       <Box sx={{ p: 2.5, minHeight: 300 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
           <Box
             sx={{
               width: 36,
               height: 36,
-              borderRadius: 1.5,
-              bgcolor: alpha(emerald.main, 0.16),
+              borderRadius: 2,
+              bgcolor: alpha(accent.main, 0.16),
               color: "primary.main",
               display: "grid",
               placeItems: "center",
@@ -638,24 +689,26 @@ function TeamMock() {
             <FolderOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
           <Box>
-            <Box sx={{ fontWeight: 600, fontSize: 14 }}>Production</Box>
-            <Box sx={{ color: "text.disabled" }}>Team vault · 6 hosts · 3 keys · key v4</Box>
+            <Box sx={{ fontWeight: 600, fontSize: 14 }}>{tr("Production")}</Box>
+            <Box sx={{ color: "text.disabled" }}>
+              {tr("Team vault · 6 hosts · 3 keys · key v4")}
+            </Box>
           </Box>
           <Box
             sx={{
               ml: "auto",
-              px: 1.25,
+              px: 1.5,
               py: 0.5,
-              borderRadius: 1,
+              borderRadius: 999,
               bgcolor: "primary.main",
               color: "primary.contrastText",
               fontWeight: 600,
             }}
           >
-            Invite
+            {tr("Invite")}
           </Box>
         </Box>
-        <Box sx={{ borderRadius: 2, bgcolor: "surface.high", overflow: "hidden" }}>
+        <Box sx={{ borderRadius: 2.25, bgcolor: "surface.high", overflow: "hidden" }}>
           {members.map(([n, r, c], i) => (
             <Box
               key={n}
@@ -673,7 +726,7 @@ function TeamMock() {
                 sx={{
                   width: 26,
                   height: 26,
-                  borderRadius: 1,
+                  borderRadius: 999,
                   bgcolor: c,
                   color: "#fff",
                   display: "grid",
@@ -698,7 +751,7 @@ function TeamMock() {
                 {r}
               </Box>
               <Box sx={{ color: "text.disabled", fontSize: 11 }}>
-                {i === 3 ? "key pending" : "sealed"}
+                {i === 3 ? tr("key pending") : tr("sealed")}
               </Box>
             </Box>
           ))}
@@ -746,7 +799,7 @@ export function LandingPage() {
       size="large"
       endIcon={<ArrowForwardRoundedIcon />}
     >
-      Open cabinet
+      {tr("Open cabinet")}
     </CabinetButton>
   ) : registrationOpen ? (
     <CabinetButton
@@ -755,7 +808,7 @@ export function LandingPage() {
       size="large"
       endIcon={<ArrowForwardRoundedIcon />}
     >
-      Create a free account
+      {tr("Create a free account")}
     </CabinetButton>
   ) : (
     <CabinetButton
@@ -764,7 +817,7 @@ export function LandingPage() {
       size="large"
       endIcon={<ArrowForwardRoundedIcon />}
     >
-      Sign in
+      {tr("Sign in")}
     </CabinetButton>
   );
 
@@ -781,7 +834,7 @@ export function LandingPage() {
               position: "absolute",
               inset: 0,
               pointerEvents: "none",
-              background: `radial-gradient(60% 50% at 50% 0%, ${alpha(emerald.main, 0.22)} 0%, transparent 70%)`,
+              background: `radial-gradient(60% 50% at 50% 0%, ${alpha(accent.main, 0.2)} 0%, transparent 70%)`,
             }}
           />
           <Container
@@ -799,21 +852,21 @@ export function LandingPage() {
               color="primary.main"
               sx={{ mb: 2.5, letterSpacing: "0.1em" }}
             >
-              Open source · Self-hosted · No telemetry
+              {tr("Open source · Self-hosted · No telemetry")}
             </Typography>
             <Typography
               variant="h1"
               component="h1"
               sx={{
                 fontSize: { xs: "2.5rem", sm: "3.25rem", md: "4rem" },
-                lineHeight: 1.05,
+                lineHeight: 1.12,
                 letterSpacing: "-0.03em",
                 fontWeight: 600,
                 maxWidth: 900,
                 mx: "auto",
               }}
             >
-              The SSH client that reports to you, not on you.
+              {tr("The SSH client that reports to you, not on you.")}
             </Typography>
             <Typography
               variant="body1"
@@ -826,8 +879,9 @@ export function LandingPage() {
                 lineHeight: 1.55,
               }}
             >
-              Terminal, SFTP, keys and snippets in end-to-end encrypted vaults. Free cloud, your own
-              server, or no server at all.
+              {tr(
+                "Terminal, SFTP, keys and snippets in end-to-end encrypted vaults. Free cloud, your own server, or no server at all.",
+              )}
             </Typography>
             <Stack
               direction="row"
@@ -837,7 +891,7 @@ export function LandingPage() {
             >
               {primaryCta}
               <Button href="#download" variant="outlined" size="large">
-                Download the app
+                {tr("Download the app")}
               </Button>
             </Stack>
             <Stack
@@ -865,16 +919,16 @@ export function LandingPage() {
               display: "grid",
               gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" },
               bgcolor: "surface.base",
-              borderRadius: 3,
+              borderRadius: 2.25,
               border: 1,
               borderColor: "border.light",
               "& > * + *": { borderLeft: { md: 1 }, borderColor: { md: "border.light" } },
             }}
           >
-            <Stat value="AGPL-3.0" label="Client and server, one license" />
-            <Stat value="0" label="Trackers, analytics, crash reports" />
-            <Stat value="E2E" label="XChaCha20-Poly1305 on device" />
-            <Stat value="1 file" label="docker compose to self-host" />
+            <Stat value="AGPL-3.0" label={tr("Client and server, one license")} />
+            <Stat value="0" label={tr("Trackers, analytics, crash reports")} />
+            <Stat value="E2E" label={tr("XChaCha20-Poly1305 on device")} />
+            <Stat value={tr("1 file")} label={tr("docker compose to self-host")} />
           </Box>
 
           {/* Product: terminal */}
@@ -889,9 +943,11 @@ export function LandingPage() {
             >
               <Box>
                 <SectionTitle
-                  eyebrow="Terminal"
-                  title="A terminal that keeps you productive"
-                  text="Everything you expect from a modern SSH client — native, fast, and without a subscription in the way."
+                  eyebrow={tr("Terminal")}
+                  title={tr("A terminal that keeps you productive")}
+                  text={tr(
+                    "Everything you expect from a modern SSH client — native, fast, and without a subscription in the way.",
+                  )}
                 />
                 <Stack spacing={0}>
                   {terminalPoints.map((p, i) => (
@@ -908,10 +964,10 @@ export function LandingPage() {
                         variant="subtitle1"
                         sx={{ color: i === 0 ? "text.primary" : "text.secondary" }}
                       >
-                        {p.title}
+                        {tr(p.title)}
                       </Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                        {p.text}
+                        {tr(p.text)}
                       </Typography>
                     </Box>
                   ))}
@@ -936,18 +992,20 @@ export function LandingPage() {
               </Box>
               <Box sx={{ order: { xs: 1, md: 2 } }}>
                 <SectionTitle
-                  eyebrow="Teams"
-                  title="Built for teams that own their infrastructure"
-                  text="A shared vault is the single source of truth for the team. Access is cryptographic, not a checkbox on a server."
+                  eyebrow={tr("Teams")}
+                  title={tr("Built for teams that own their infrastructure")}
+                  text={tr(
+                    "A shared vault is the single source of truth for the team. Access is cryptographic, not a checkbox on a server.",
+                  )}
                 />
                 <Stack spacing={2.5}>
                   {teamPoints.map((p) => (
                     <Box key={p.title} sx={{ display: "flex", gap: 2 }}>
                       <IconBox>{p.icon}</IconBox>
                       <Box>
-                        <Typography variant="subtitle1">{p.title}</Typography>
+                        <Typography variant="subtitle1">{tr(p.title)}</Typography>
                         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                          {p.text}
+                          {tr(p.text)}
                         </Typography>
                       </Box>
                     </Box>
@@ -960,9 +1018,9 @@ export function LandingPage() {
           {/* Product: tools */}
           <Section sx={{ pt: 0 }}>
             <SectionTitle
-              eyebrow="Toolbox"
-              title="Keys, files, tunnels, snippets"
-              text="The parts of the job around the shell, handled in the same window."
+              eyebrow={tr("Toolbox")}
+              title={tr("Keys, files, tunnels, snippets")}
+              text={tr("The parts of the job around the shell, handled in the same window.")}
             />
             <Box
               sx={{
@@ -975,10 +1033,10 @@ export function LandingPage() {
                 <Card key={f.title}>
                   <IconBox>{f.icon}</IconBox>
                   <Typography variant="subtitle1" sx={{ mt: 2 }}>
-                    {f.title}
+                    {tr(f.title)}
                   </Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-                    {f.text}
+                    {tr(f.text)}
                   </Typography>
                 </Card>
               ))}
@@ -994,7 +1052,7 @@ export function LandingPage() {
               position: "absolute",
               inset: 0,
               pointerEvents: "none",
-              background: `radial-gradient(50% 40% at 50% 0%, ${alpha(emerald.main, 0.14)} 0%, transparent 70%)`,
+              background: `radial-gradient(50% 40% at 50% 0%, ${alpha(accent.main, 0.14)} 0%, transparent 70%)`,
             }}
           />
           <Container maxWidth="lg" sx={{ position: "relative" }}>
@@ -1007,9 +1065,9 @@ export function LandingPage() {
                     borderRadius: 3,
                     display: "grid",
                     placeItems: "center",
-                    bgcolor: alpha(emerald.main, 0.14),
+                    bgcolor: alpha(accent.main, 0.14),
                     color: "primary.main",
-                    boxShadow: `0 0 0 8px ${alpha(emerald.main, 0.06)}`,
+                    boxShadow: `0 0 0 8px ${alpha(accent.main, 0.06)}`,
                   }}
                 >
                   <ShieldOutlinedIcon sx={{ fontSize: 32 }} />
@@ -1017,8 +1075,10 @@ export function LandingPage() {
               </Box>
               <SectionTitle
                 center
-                title="Security you can read, not just trust"
-                text="Termoso is built so that the operator of the server — even when that is you — cannot read stored hosts, keys or passwords."
+                title={tr("Security you can read, not just trust")}
+                text={tr(
+                  "Termoso is built so that the operator of the server — even when that is you — cannot read stored hosts, keys or passwords.",
+                )}
               />
               <Box
                 sx={{
@@ -1031,10 +1091,10 @@ export function LandingPage() {
                   <Card key={f.title} sx={{ bgcolor: "surface.lowest" }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                       <IconBox>{f.icon}</IconBox>
-                      <Typography variant="subtitle1">{f.title}</Typography>
+                      <Typography variant="subtitle1">{tr(f.title)}</Typography>
                     </Box>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-                      {f.text}
+                      {tr(f.text)}
                     </Typography>
                   </Card>
                 ))}
@@ -1047,9 +1107,11 @@ export function LandingPage() {
           {/* Self-hosting */}
           <Section id="self-hosting" sx={{ pb: { xs: 5, md: 7 } }}>
             <SectionTitle
-              eyebrow="Self-hosting"
-              title="Up and running in three steps"
-              text="Everything ships as containers. There is nothing to license and no account with a vendor. Prefer not to run anything? Use the free cloud, or stay offline."
+              eyebrow={tr("Self-hosting")}
+              title={tr("Up and running in three steps")}
+              text={tr(
+                "Everything ships as containers. There is nothing to license and no account with a vendor. Prefer not to run anything? Use the free cloud, or stay offline.",
+              )}
             />
             <Box
               sx={{
@@ -1067,10 +1129,10 @@ export function LandingPage() {
                     {s.n}
                   </Typography>
                   <Typography variant="subtitle1" sx={{ mt: 1 }}>
-                    {s.title}
+                    {tr(s.title)}
                   </Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-                    {s.text}
+                    {tr(s.text)}
                   </Typography>
                   {s.code && (
                     <Box
@@ -1094,66 +1156,14 @@ export function LandingPage() {
               ))}
             </Box>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
-              Full instructions and the configuration reference are in the{" "}
-              <Link href={SELF_HOSTING} target="_blank" rel="noreferrer">
-                self-hosting guide
-              </Link>
-              .
+              {trx("Full instructions and the configuration reference are in the {v1}.", {
+                v1: (
+                  <Link href={SELF_HOSTING} target="_blank" rel="noreferrer">
+                    {tr("self-hosting guide")}
+                  </Link>
+                ),
+              })}
             </Typography>
-          </Section>
-
-          {/* Download / CTA */}
-          <Section
-            id="sponsor"
-            sx={{
-              pt: 0,
-              pb: { xs: 8, md: 12 },
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1.4fr) auto" },
-              alignItems: "center",
-              gap: { xs: 3, md: 8 },
-            }}
-          >
-            <Box>
-              <Typography
-                variant="overline"
-                component="div"
-                color="primary.main"
-                sx={{ mb: 1.25, letterSpacing: "0.1em" }}
-              >
-                Sponsorship
-              </Typography>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{ fontSize: { xs: "1.5rem", md: "1.875rem" }, letterSpacing: "-0.02em" }}
-              >
-                Free software, funded by the people who rely on it
-              </Typography>
-              <Typography
-                variant="body1"
-                color="text.secondary"
-                sx={{ mt: 1.5, fontSize: "1.0625rem", lineHeight: 1.6, maxWidth: 620 }}
-              >
-                No paid tier, no vendor. Individuals and companies sponsor development directly, and
-                organisations running their own server can get deployment help, SLA-backed support
-                and integration work.
-              </Typography>
-            </Box>
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} useFlexGap>
-              <Button
-                component={RouterLink}
-                to="/sponsor"
-                variant="outlined"
-                size="large"
-                endIcon={<ArrowForwardRoundedIcon />}
-              >
-                Become a sponsor
-              </Button>
-              <Button href={`mailto:${EMAIL}`} variant="text" size="large">
-                {EMAIL}
-              </Button>
-            </Stack>
           </Section>
 
           <Section id="download" sx={{ pt: 0 }}>
@@ -1161,7 +1171,7 @@ export function LandingPage() {
               sx={{
                 position: "relative",
                 overflow: "hidden",
-                borderRadius: 4,
+                borderRadius: 3,
                 bgcolor: "surface.base",
                 border: 1,
                 borderColor: "border.light",
@@ -1176,7 +1186,7 @@ export function LandingPage() {
                   position: "absolute",
                   inset: 0,
                   pointerEvents: "none",
-                  background: `radial-gradient(50% 70% at 50% 100%, ${alpha(emerald.main, 0.22)} 0%, transparent 70%)`,
+                  background: `radial-gradient(50% 70% at 50% 100%, ${alpha(accent.main, 0.2)} 0%, transparent 70%)`,
                 }}
               />
               <Box sx={{ position: "relative" }}>
@@ -1185,16 +1195,16 @@ export function LandingPage() {
                   component="h2"
                   sx={{ fontSize: { xs: "1.75rem", md: "2.5rem" }, letterSpacing: "-0.02em" }}
                 >
-                  Get the app
+                  {tr("Get the app")}
                 </Typography>
                 <Typography
                   variant="body1"
                   color="text.secondary"
                   sx={{ mt: 1.5, maxWidth: 560, mx: "auto", fontSize: "1.0625rem" }}
                 >
-                  Native builds for Linux (deb, rpm, AppImage), Windows (msi, exe), macOS (Apple
-                  Silicon and Intel) and Android (apk). Updates are checked only when you ask,
-                  against your own server or GitHub.
+                  {tr(
+                    "Native builds for macOS (Apple Silicon and Intel), Linux (deb, rpm, AppImage), Windows (msi, exe) and Android (apk). Updates are checked only when you ask, against your own server or GitHub.",
+                  )}
                 </Typography>
                 <Stack
                   direction={{ xs: "column", sm: "row" }}
@@ -1202,7 +1212,7 @@ export function LandingPage() {
                   useFlexGap
                   sx={{ mt: 4, justifyContent: "center", flexWrap: "wrap" }}
                 >
-                  {["Linux", "Windows", "macOS", "Android"].map((p, i) => (
+                  {["macOS", "Linux", "Windows", "Android"].map((p, i) => (
                     <Button
                       key={p}
                       href={RELEASES}
@@ -1211,7 +1221,7 @@ export function LandingPage() {
                       variant={i === 0 ? "contained" : "outlined"}
                       size="large"
                     >
-                      Download for {p}
+                      {tr("Download for {platform}", { platform: p })}
                     </Button>
                   ))}
                 </Stack>
@@ -1220,11 +1230,13 @@ export function LandingPage() {
                   color="text.disabled"
                   sx={{ display: "block", mt: 2 }}
                 >
-                  iOS: the unsigned .ipa installs through AltStore or SideStore —{" "}
-                  <Link href={IOS_SIDELOAD} target="_blank" rel="noreferrer" color="inherit">
-                    sideloading guide
-                  </Link>
-                  .
+                  {trx("iOS: the unsigned .ipa installs through AltStore or SideStore — {v1}.", {
+                    v1: (
+                      <Link href={IOS_SIDELOAD} target="_blank" rel="noreferrer" color="inherit">
+                        {tr("sideloading guide")}
+                      </Link>
+                    ),
+                  })}
                 </Typography>
               </Box>
             </Box>
@@ -1232,7 +1244,7 @@ export function LandingPage() {
 
           {/* FAQ */}
           <Section id="faq" sx={{ pt: 0 }}>
-            <SectionTitle center title="Frequently asked questions" />
+            <SectionTitle center title={tr("Frequently asked questions")} />
             <Box sx={{ maxWidth: 760, mx: "auto" }}>
               {faq.map((f, i) => (
                 <Accordion
@@ -1252,11 +1264,11 @@ export function LandingPage() {
                     expandIcon={<ExpandMoreRoundedIcon />}
                     sx={{ px: 0, minHeight: 56, "& .MuiAccordionSummary-content": { my: 1.5 } }}
                   >
-                    <Typography variant="subtitle1">{f.q}</Typography>
+                    <Typography variant="subtitle1">{tr(f.q)}</Typography>
                   </AccordionSummary>
                   <AccordionDetails sx={{ px: 0, pt: 0, pb: 2.5 }}>
                     <Typography variant="body1" color="text.secondary">
-                      {f.a}
+                      {tr(f.a)}
                     </Typography>
                   </AccordionDetails>
                 </Accordion>

@@ -147,6 +147,8 @@ export function AppShell() {
         flexDirection: "column",
         height: "100%",
         bgcolor: "surface.base",
+        borderRight: 1,
+        borderColor: "border.light",
       }}
     >
       <Box
@@ -242,7 +244,8 @@ export function AppShell() {
             alignItems: "center",
             gap: 1,
             px: { xs: 1.5, md: 3 },
-            bgcolor: "surface.lowest",
+            bgcolor: "color-mix(in srgb, var(--mui-palette-surface-lowest) 82%, transparent)",
+            backdropFilter: "blur(12px)",
           }}
         >
           {!isDesktop && (
@@ -303,7 +306,7 @@ export function AppShell() {
             <Divider sx={{ my: 0.5 }} />
             <MenuItem
               component="a"
-              href="https://github.com/termoso/termoso/releases"
+              href="https://github.com/aoomee/termoso-mac/releases"
               target="_blank"
               rel="noreferrer"
               onClick={() => setMenuAnchor(null)}

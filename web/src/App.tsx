@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router";
-import { theme } from "./theme/theme";
+import { createWebTheme } from "./theme/theme";
 import { router } from "./router";
 import { configureClient, ApiError } from "./api/client";
 import { authStore } from "./auth/store";
@@ -19,6 +19,10 @@ configureClient({
 
 export function App() {
   const lang = useLanguage();
+  const activeTheme = useMemo(() => {
+    void lang;
+    return createWebTheme();
+  }, [lang]);
   const queryClient = useMemo(
     () =>
       new QueryClient({
@@ -33,7 +37,7 @@ export function App() {
     [],
   );
   return (
-    <ThemeProvider theme={theme} defaultMode="dark" modeStorageKey="termoso.theme" noSsr>
+    <ThemeProvider theme={activeTheme} defaultMode="dark" modeStorageKey="termoso.theme" noSsr>
       <CssBaseline enableColorScheme />
       <QueryClientProvider client={queryClient}>
         <SnackbarProvider>

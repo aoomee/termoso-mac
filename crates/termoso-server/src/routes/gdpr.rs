@@ -353,25 +353,25 @@ async fn notify_members(
     for (email,) in emails {
         let msg = match at {
             Some(at) => crate::mail::Email::new(
-                format!("Team “{team_name}” will be deleted"),
-                "Scheduled team deletion",
+                format!("团队“{team_name}”已排期删除"),
+                "团队删除计划已创建",
             )
             .paragraph(format!(
-                "The owner scheduled deletion of the team “{team_name}” on {} for {}. All team vaults, hosts, recordings and audit history on {} will be erased then. Export what you need before that date.",
-                state.cfg.server_name,
+                "团队所有者已安排于 {} 删除 {} 上的团队“{team_name}”。届时 {} 上该团队的所有保险库、主机、会话录像和审计记录将被永久清除。请在此日期前导出需要保留的数据。",
                 at.format("%Y-%m-%d %H:%M UTC"),
+                state.cfg.server_name,
                 state.cfg.server_name
             ))
-            .button("Open team", &url),
+            .button("打开团队", &url),
             None => crate::mail::Email::new(
-                format!("Deletion of “{team_name}” cancelled"),
-                "Team deletion cancelled",
+                format!("团队“{team_name}”的删除计划已取消"),
+                "团队删除已取消",
             )
             .paragraph(format!(
-                "The scheduled deletion of the team “{team_name}” on {} was cancelled by the owner. Nothing was removed.",
+                "团队所有者已取消 {} 上团队“{team_name}”的删除计划，没有任何数据被删除。",
                 state.cfg.server_name
             ))
-            .button("Open team", &url),
+            .button("打开团队", &url),
         };
         if let Err(e) = mailer.send(&email, &msg).await {
             tracing::warn!(error = %e, "team deletion email");

@@ -16,7 +16,7 @@ export function EmptyState({ icon, title, description, action }: Props) {
           sx={{
             width: 44,
             height: 44,
-            borderRadius: 2,
+            borderRadius: 3,
             mx: "auto",
             mb: 1.5,
             display: "grid",

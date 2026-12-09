@@ -6,6 +6,10 @@ on:
     paths-ignore:
       - "docs/**"
       - "README.md"
+      - "web/**"
+      - "deploy/**"
+      - "crates/termoso-server/**"
+      - ".github/workflows/build-server-docker.yml"
   workflow_dispatch:
 
 concurrency:

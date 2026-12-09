@@ -722,10 +722,9 @@ async fn notify_conversion(state: &AppState, team_id: Uuid, user_id: Uuid) {
     users::notify(
         state,
         &u.email,
-        "account converted to individual",
+        "账号已转为个人账号",
         &format!(
-            "You were removed from the team \"{team}\". The account was created through that \
-             team's invitation; it is now an individual account that only you control."
+            "你已从团队“{team}”中移除。该账号原通过团队邀请创建，现已转为仅由你本人控制的个人账号。"
         ),
     )
     .await;
@@ -791,10 +790,9 @@ pub async fn delete_member_account(
     users::notify(
         &state,
         &u.email,
-        "account deleted",
+        "账号已删除",
         &format!(
-            "The owner of the team \"{team}\" deleted your Termoso account, which was created \
-             through that team's invitation. All its data and devices were removed."
+            "团队“{team}”的所有者已删除你通过该团队邀请创建的 Termoso 账号，相关数据与设备已全部清除。"
         ),
     )
     .await;
@@ -987,18 +985,18 @@ pub async fn create_invite(
             .clone()
             .unwrap_or(inviter.email.clone());
         let email_msg = crate::mail::Email::new(
-            format!("Invitation to {team_name}"),
-            format!("Join \"{team_name}\""),
+            format!("邀请加入团队 {team_name}"),
+            format!("加入“{team_name}”"),
         )
-        .preheader(format!("{inviter} invited you to {team_name} on {}.", state.cfg.server_name))
+        .preheader(format!("{inviter} 邀请你加入 {} 上的团队 {team_name}。", state.cfg.server_name))
         .paragraph(format!(
-            "{inviter} invited you to join the team \"{team_name}\" on {}. Accept to get access to the team's shared vaults and hosts.",
+            "{inviter} 邀请你加入 {} 上的团队“{team_name}”。接受邀请后即可访问团队共享的保险库与主机。",
             state.cfg.server_name
         ))
-        .button("Accept invitation", &url)
-        .outro(format!("The invitation expires in {INVITE_DAYS} days."))
+        .button("接受邀请", &url)
+        .outro(format!("该邀请将在 {INVITE_DAYS} 天后过期。"))
         .note(format!(
-            "Not expecting this? You can ignore the email — nothing is shared with you until you accept, and {inviter} is not notified."
+            "如果这不是你预期的邀请，可以忽略此邮件——在你接受之前不会有任何内容共享给你，且不会通知 {inviter}。"
         ));
         if let Err(e) = mailer.send(&email, &email_msg).await {
             tracing::warn!(error = %e, "could not send invite email");

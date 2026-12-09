@@ -271,14 +271,14 @@ async fn notify_admins(
     );
     for (admin, who) in rows {
         let msg = crate::mail::Email::new(
-            format!("New device waiting for approval: {team_name}"),
-            "A member signed in from a new device",
+            format!("新设备等待审批：{team_name}"),
+            "有成员尝试从新设备登录",
         )
         .paragraph(format!(
-            "{who} tried to sign in to Termoso from a new device (“{}”, {:?}). Team “{team_name}” requires admin approval for new devices; nothing is accessible until you approve it.",
+            "{who} 尝试从新设备（“{}”，{:?}）登录 Termoso。团队“{team_name}”要求管理员审批新设备，在批准之前该设备无法访问团队数据。",
             device.name, device.platform
         ))
-        .button("Review devices", &url);
+        .button("审批设备", &url);
         if let Err(e) = mailer.send(&admin, &msg).await {
             tracing::warn!(error = %e, "device approval email");
         }

@@ -15,7 +15,7 @@ import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import { QRCodeSVG } from "qrcode.react";
 
-import { emerald, monoFontFamily } from "@/theme/theme";
+import { accent, monoFontFamily } from "@/theme/theme";
 import { Card, LandingFooter, LandingHeader, REPO, Section, SectionTitle } from "./landing/Shell";
 
 const EMAIL = "hello@termoso.dev";
@@ -168,7 +168,7 @@ export function SponsorPage() {
             position: "absolute",
             inset: 0,
             pointerEvents: "none",
-            background: `radial-gradient(60% 50% at 50% 0%, ${alpha(emerald.main, 0.18)} 0%, transparent 70%)`,
+            background: `radial-gradient(60% 50% at 50% 0%, ${alpha(accent.main, 0.18)} 0%, transparent 70%)`,
           }}
         />
         <Container maxWidth="lg" sx={{ position: "relative" }}>

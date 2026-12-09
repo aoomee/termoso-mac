@@ -156,13 +156,10 @@ pub async fn notify(state: &AppState, email: &str, subject: &str, text: &str) {
     let Some(mailer) = &state.mailer else {
         return;
     };
-    let mut title = subject.to_string();
-    if let Some(first) = title.get(..1) {
-        title.replace_range(..1, &first.to_uppercase());
-    }
-    let msg = crate::mail::Email::new(format!("{}: {subject}", state.cfg.server_name), title)
+    let title = subject.to_string();
+    let msg = crate::mail::Email::new(format!("{}：{subject}", state.cfg.server_name), title)
         .paragraph(text)
-        .note("If this was not you, sign in and review your security events.");
+        .note("如果这不是你本人的操作，请立即登录并检查你的安全事件记录。");
     if let Err(e) = mailer.send(email, &msg).await {
         tracing::warn!(error = %e, "could not send security notification");
     }

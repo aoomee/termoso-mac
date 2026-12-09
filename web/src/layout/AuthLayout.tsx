@@ -1,4 +1,4 @@
-import { Box, Link, Typography } from "@mui/material";
+import { Box, Link, Stack, Typography } from "@mui/material";
 import { tr, trx } from "@/i18n";
 import { Link as RouterLink, Outlet } from "react-router";
 import { Logo } from "@/components/Logo";
@@ -34,8 +34,10 @@ export function AuthLayout() {
         >
           <Logo size={26} />
         </Box>
-        <LanguageToggle />
-        <ThemeToggle />
+        <Stack direction="row" spacing={0.5} alignItems="center">
+          <LanguageToggle />
+          <ThemeToggle />
+        </Stack>
       </Box>
       <Box
         sx={{
@@ -53,7 +55,13 @@ export function AuthLayout() {
             width: "100%",
             maxWidth: 440,
             bgcolor: "surface.base",
-            borderRadius: 3,
+            borderRadius: 2.5,
+            border: 1,
+            borderColor: "border.light",
+            boxShadow: (t) =>
+              t.palette.mode === "light"
+                ? "0 8px 30px rgba(15, 23, 42, 0.06)"
+                : "0 12px 36px rgba(0, 0, 0, 0.32)",
             p: { xs: 3, sm: 4 },
           }}
         >
@@ -66,7 +74,7 @@ export function AuthLayout() {
             v1: info.data?.name ?? tr("Termoso"),
             v2: (
               <Link
-                href="https://github.com/termoso/termoso"
+                href="https://github.com/aoomee/termoso-mac"
                 target="_blank"
                 rel="noreferrer"
                 color="inherit"

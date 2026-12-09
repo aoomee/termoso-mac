@@ -195,14 +195,7 @@ pub async fn send_email_verification(state: &AppState, user: &UserRow) -> ApiRes
         EMAIL_VERIFY_TTL,
     )
     .await?;
-    send_code_email(
-        state,
-        &user.email,
-        "email verification",
-        &code,
-        EMAIL_VERIFY_TTL,
-    )
-    .await
+    send_code_email(state, &user.email, "邮箱验证", &code, EMAIL_VERIFY_TTL).await
 }
 
 // ───────────────────────────── registration ─────────────────────────────
@@ -641,14 +634,7 @@ async fn continue_login(
             APPROVAL_TTL,
         )
         .await?;
-        send_code_email(
-            state,
-            &user.email,
-            "new device sign-in",
-            &code,
-            APPROVAL_TTL,
-        )
-        .await?;
+        send_code_email(state, &user.email, "新设备登录", &code, APPROVAL_TTL).await?;
         users::security_event(
             state,
             user.id,
@@ -817,7 +803,7 @@ pub async fn mfa_email_send(
         return Err(Error::email_unverified());
     }
     let code = codes::issue_for(&state, P_MFA_EMAIL, &req.mfa_token, &user.id, MFA_TTL).await?;
-    send_code_email(&state, &user.email, "sign-in verification", &code, MFA_TTL)
+    send_code_email(&state, &user.email, "登录验证", &code, MFA_TTL)
         .await
         .map(NoContent::from)
 }
@@ -989,7 +975,7 @@ pub async fn reauth_start(
     let reauth_id = codes::put_flow(&state, P_REAUTH, &flow, MFA_TTL).await?;
     if flow.method == ReauthMethod::Email {
         let code = codes::issue_for(&state, P_REAUTH_EMAIL, &reauth_id, &user.id, MFA_TTL).await?;
-        send_code_email(&state, &user.email, "confirm it's you", &code, MFA_TTL).await?;
+        send_code_email(&state, &user.email, "身份确认", &code, MFA_TTL).await?;
     }
     Ok(Json(ReauthStartResponse {
         reauth_id,
@@ -1118,13 +1104,7 @@ pub async fn device_approve_resend(
     let (flow, code): (ApprovalFlow, String) =
         codes::reissue(&state, P_APPROVE, &req.approval_token, APPROVAL_TTL).await?;
     let user = users::by_id(&state.db, flow.user_id).await?;
-    send_code_email(
-        &state,
-        &user.email,
-        "new device sign-in",
-        &code,
-        APPROVAL_TTL,
-    )
+    send_code_email(&state, &user.email, "新设备登录", &code, APPROVAL_TTL)
     .await
     .map(NoContent::from)
 }
@@ -1310,15 +1290,15 @@ pub async fn password_finish(
     )
     .await?;
     let what = if req.recovery_token.is_some() {
-        "Your password was reset with the recovery phrase"
+        "你的密码已通过恢复短语重置"
     } else {
-        "Your password was changed"
+        "你的密码已修改"
     };
-    let mut text = format!("{what}. Every other device and browser was signed out.");
+    let mut text = format!("{what}。其他所有设备和浏览器会话均已退出登录。");
     if req.new_recovery.is_some() {
-        text.push_str(" A new recovery phrase was generated; the previous one no longer works.");
+        text.push_str("已生成新的恢复短语，旧的恢复短语已失效。");
     }
-    users::notify(&state, &user.email, "password changed", &text).await;
+    users::notify(&state, &user.email, "密码已修改", &text).await;
     crate::events::publish(
         &state,
         crate::events::Event::AccountUpdated { user_id: user.id },
@@ -1538,27 +1518,27 @@ fn html_escape(s: &str) -> String {
         .replace('"', "&quot;")
 }
 
-const SAML_POST_HTML: &str = r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Signing in…</title>
+const SAML_POST_HTML: &str = r#"<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>正在登录…</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#12151F;color:#E6E8F0;font-family:system-ui,sans-serif}
-button{background:#3DDC84;color:#0B1F14;border:0;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer}</style></head>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F121A;color:#F3F5F9;font-family:-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+button{background:#0071E3;color:#FFFFFF;border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:500;cursor:pointer}</style></head>
 <body><form method="post" action="{action}"><input type="hidden" name="SAMLRequest" value="{request}"><input type="hidden" name="RelayState" value="{relay}">
-<noscript><button type="submit">Continue to your identity provider</button></noscript></form>
+<noscript><button type="submit">继续前往身份提供商</button></noscript></form>
 <script>document.forms[0].submit()</script></body></html>"#;
 
-const SSO_DONE_HTML: &str = r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{name}</title>
+const SSO_DONE_HTML: &str = r#"<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>{name}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#12151F;color:#E6E8F0;font-family:system-ui,sans-serif}
-.card{background:#1A1E2B;border:1px solid #2D3345;border-radius:12px;padding:32px 40px;text-align:center;max-width:420px}
-h1{font-size:20px;margin:0 0 8px;color:#5FD0A4}p{margin:0;color:#8E93A8}</style></head>
-<body><div class="card"><h1>Signed in</h1><p>You can close this window and return to {name}.</p></div></body></html>"#;
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F121A;color:#F3F5F9;font-family:-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+.card{background:#161A24;border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:32px 40px;text-align:center;max-width:420px}
+h1{font-size:20px;margin:0 0 8px;color:#3898FF}p{margin:0;color:#8E97AA;line-height:1.6}</style></head>
+<body><div class="card"><h1>登录成功</h1><p>你现在可以关闭此窗口并返回 {name}。</p></div></body></html>"#;
 
-const SLO_DONE_HTML: &str = r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{name}</title>
+const SLO_DONE_HTML: &str = r#"<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>{name}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#12151F;color:#E6E8F0;font-family:system-ui,sans-serif}
-.card{background:#1A1E2B;border:1px solid #2D3345;border-radius:12px;padding:32px 40px;text-align:center;max-width:420px}
-h1{font-size:20px;margin:0 0 8px;color:#5FD0A4}p{margin:0;color:#8E93A8}</style></head>
-<body><div class="card"><h1>Signed out</h1><p>Your {name} sessions from this identity provider have been ended. You can close this window.</p></div></body></html>"#;
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F121A;color:#F3F5F9;font-family:-apple-system,'PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+.card{background:#161A24;border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:32px 40px;text-align:center;max-width:420px}
+h1{font-size:20px;margin:0 0 8px;color:#3898FF}p{margin:0;color:#8E97AA;line-height:1.6}</style></head>
+<body><div class="card"><h1>已退出登录</h1><p>你通过该身份提供商建立的 {name} 会话均已结束，现在可以关闭此窗口。</p></div></body></html>"#;
 
 const USERS_INSERT_SQL: &str =
     "INSERT INTO users (id, email, email_verified, display_name, opaque_record, public_key,

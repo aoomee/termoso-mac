@@ -1,10 +1,13 @@
-# Termoso self-hosted stack.
+# Termoso 自托管部署栈（完整版：含 PostgreSQL + Redis + RustFS S3 + 可选 Caddy/Bridge/Backup）
 #
-#   cp deploy/.env.example deploy/.env      # set TERMOSO_MASTER_KEY, passwords, public URLs
+# 快速启动：
+#   cp deploy/.env.example deploy/.env      # 填写 TERMOSO_MASTER_KEY、密码和公网域名
 #   docker compose -f deploy/docker-compose.yml up -d --wait
+#   # 如需内置 Caddy 自动申请 HTTPS 证书：
+#   docker compose -f deploy/docker-compose.yml --profile proxy up -d --wait
 #
-# Works unchanged with `podman compose`. A systemd/Quadlet variant of the same
-# stack lives in deploy/quadlet/. Full guide: docs/SELF_HOSTING.md.
+# 如果只想用单个域名、不需要 S3/RustFS，可改用极简版：deploy/docker-compose.simple.yml
+# 完整中文部署说明：docs/SELF_HOSTING_ZH.md
 #
 # Services
 #   api       Termoso server: REST + WebSocket API under /api/v1 and the web
@@ -25,7 +28,7 @@ name: termoso
 
 services:
   api:
-    image: ghcr.io/termoso/termoso-server:${TERMOSO_VERSION:-latest}
+    image: ghcr.io/aoomee/termoso-server:${TERMOSO_VERSION:-latest}
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -41,6 +44,9 @@ services:
       TERMOSO_S3__ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY}
       TERMOSO_S3__SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY}
       TERMOSO_S3__REGION: us-east-1
+      # 默认隐藏内置英文文档，并允许当前 0.12.x 客户端正常登录
+      TERMOSO_DOCS: ${TERMOSO_DOCS:-false}
+      TERMOSO_MIN_CLIENT_VERSION: ${TERMOSO_MIN_CLIENT_VERSION:-0.12.1}
       # The server only ever sits behind a proxy in this stack.
       TERMOSO_TRUST_PROXY: "true"
     ports:
@@ -126,7 +132,7 @@ services:
   # The bridge talks to the server through its public URL like any client.
   bridge:
     profiles: ["bridge"]
-    image: ghcr.io/termoso/termoso-bridge:${TERMOSO_VERSION:-latest}
+    image: ghcr.io/aoomee/termoso-bridge:${TERMOSO_VERSION:-latest}
     build:
       context: ..
       dockerfile: deploy/Dockerfile.bridge
@@ -157,7 +163,7 @@ services:
   # with the api stopped. See docs/SELF_HOSTING.md → Backups.
   backup:
     profiles: ["backup"]
-    image: ghcr.io/termoso/termoso-backup:${TERMOSO_VERSION:-latest}
+    image: ghcr.io/aoomee/termoso-backup:${TERMOSO_VERSION:-latest}
     build:
       context: ..
       dockerfile: deploy/Dockerfile.backup

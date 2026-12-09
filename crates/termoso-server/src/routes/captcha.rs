@@ -51,12 +51,12 @@ fn escape(s: &str) -> String {
 pub fn render(site_key: &str, theme: &str, nonce: &str) -> String {
     format!(
         r##"<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Verification</title>
+<title>安全验证</title>
 <style nonce="{nonce}">
   :root {{ color-scheme: {scheme}; }}
   html, body {{ margin: 0; height: 100%; background: transparent; }}

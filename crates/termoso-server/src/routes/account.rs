@@ -278,7 +278,7 @@ pub async fn email_change(
                 EMAIL_CHANGE_TTL,
             )
             .await?;
-            let email = mailer.code_email("email change", &code, EMAIL_CHANGE_TTL.as_secs() / 60);
+            let email = mailer.code_email("修改邮箱", &code, EMAIL_CHANGE_TTL.as_secs() / 60);
             mailer
                 .send(&new_email, &email)
                 .await
@@ -337,8 +337,8 @@ async fn apply_email_change(state: &AppState, auth: &Auth, new_email: &str) -> A
     users::notify(
         state,
         &old.email,
-        "email changed",
-        &format!("The email address of your account was changed to {new_email}."),
+        "邮箱已修改",
+        &format!("你的账号邮箱已修改为 {new_email}。"),
     )
     .await;
     events::publish(
@@ -573,8 +573,8 @@ pub async fn rotate_recovery(
     users::notify(
         &state,
         &u.email,
-        "recovery phrase replaced",
-        "A new recovery phrase was generated for your account. The previous phrase no longer works.",
+        "恢复短语已更换",
+        "你的账号已生成新的恢复短语，之前的恢复短语已失效。",
     )
     .await;
     Ok(NoContent)
@@ -615,7 +615,7 @@ pub async fn delete_account(
                     Duration::from_secs(900),
                 )
                 .await?;
-                let email = mailer.code_email("account deletion", &code, 15);
+                let email = mailer.code_email("删除账号", &code, 15);
                 mailer
                     .send(&u.email, &email)
                     .await

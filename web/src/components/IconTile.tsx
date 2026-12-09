@@ -16,7 +16,7 @@ export function IconTile({
         width: size,
         height: size,
         flexShrink: 0,
-        borderRadius: 2,
+        borderRadius: 3,
         display: "grid",
         placeItems: "center",
         bgcolor: "surface.highest",

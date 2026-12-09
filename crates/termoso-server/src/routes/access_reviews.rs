@@ -528,11 +528,9 @@ pub async fn scheduler_pass(state: &AppState) -> anyhow::Result<u64> {
         notify_admins(
             state,
             team_id,
-            &format!("Access review due: {name}"),
+            &format!("待办访问审查：{name}"),
             &format!(
-                "It is time to confirm who still needs access to the team \"{name}\". \
-                 Open the review, mark each member and vault access keep or remove, and complete it \
-                 within {DUE_AFTER_DAYS} days.\n\n{url}"
+                "现在需要核查团队“{name}”的成员与保险库访问权限。请打开访问审查，逐项确认保留或移除，并在 {DUE_AFTER_DAYS} 天内完成。\n\n{url}"
             ),
         )
         .await;
@@ -555,9 +553,9 @@ pub async fn scheduler_pass(state: &AppState) -> anyhow::Result<u64> {
         notify_admins(
             state,
             team_id,
-            &format!("Access review overdue: {name}"),
+            &format!("访问审查已逾期：{name}"),
             &format!(
-                "The access review for the team \"{name}\" is past due and still has undecided lines.\n\n{url}"
+                "团队“{name}”的访问审查已超过截止时间，仍有待处理项。\n\n{url}"
             ),
         )
         .await;

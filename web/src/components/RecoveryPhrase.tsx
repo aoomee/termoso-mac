@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { tr } from "@/i18n";
+import { tr, trn } from "@/i18n";
 import { Box, Button, Stack, Typography } from "@mui/material";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
@@ -22,10 +22,12 @@ export function RecoveryPhraseGrid({ phrase, email }: Props) {
 
   const download = () => {
     const body = [
-      "Termoso recovery key",
-      email ? `Account: ${email}` : null,
+      tr("Termoso recovery key"),
+      email ? tr("Account: {email}", { email }) : null,
       "",
-      "Keep this file offline. Anyone with these 24 words can reset your password and read your data.",
+      tr(
+        "Keep this file offline. Anyone with these 24 words can reset your password and read your data.",
+      ),
       "",
       ...words.map((w, i) => `${String(i + 1).padStart(2, " ")}. ${w}`),
       "",
@@ -49,7 +51,9 @@ export function RecoveryPhraseGrid({ phrase, email }: Props) {
           display: "grid",
           gridTemplateColumns: { xs: "repeat(2, 1fr)", sm: "repeat(3, 1fr)" },
           gap: 0.75,
-          borderRadius: 2.5,
+          borderRadius: 2.25,
+          border: 1,
+          borderColor: "border.light",
           bgcolor: "surface.lowest",
         }}
       >
@@ -89,7 +93,7 @@ export function RecoveryPhraseGrid({ phrase, email }: Props) {
           {tr("Download .txt")}
         </Button>
         <Typography variant="caption" color="text.secondary" sx={{ ml: "auto" }}>
-          {words.length} words
+          {trn(words.length, "{count} word", "{count} words")}
         </Typography>
       </Stack>
     </Stack>

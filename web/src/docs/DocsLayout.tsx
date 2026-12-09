@@ -18,12 +18,14 @@ import { Link as RouterLink, NavLink, Outlet } from "react-router";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/layout/ThemeToggle";
 import { useAuthState } from "@/auth/store";
+import { useServerInfo } from "@/api/hooks";
 import { CabinetButton } from "@/pages/landing/Shell";
+import { SiteNotFoundPage } from "@/pages/SiteNotFoundPage";
 import { hrefOf, sections } from "./manifest";
 import { DocsSearch, useSearchShortcut } from "./DocsSearch";
 
 export const DOCS_HEADER = 60;
-export const REPO = "https://github.com/termoso/termoso";
+export const REPO = "https://github.com/aoomee/termoso-mac";
 const SIDEBAR = 264;
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -76,10 +78,13 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
 export function DocsLayout() {
   const { session } = useAuthState();
+  const info = useServerInfo();
   const [drawer, setDrawer] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const openSearch = useCallback(() => setSearchOpen(true), []);
   useSearchShortcut(openSearch);
+
+  if (info.data?.docs === false) return <SiteNotFoundPage />;
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "surface.lowest", overflowX: "clip" }}>

@@ -256,12 +256,12 @@ pub async fn load(db: &PgPool, team_id: Uuid, period: Period) -> anyhow::Result<
 
 /// Coarse groups for the summary block, by action prefix.
 const GROUPS: &[(&str, &str)] = &[
-    ("team.", "Team settings"),
-    ("member.", "Members"),
-    ("invite.", "Invitations"),
-    ("vault.", "Vaults & access"),
-    ("entity.", "Shared data"),
-    ("multiplayer.", "Multiplayer"),
+    ("team.", "团队设置"),
+    ("member.", "成员管理"),
+    ("invite.", "团队邀请"),
+    ("vault.", "保险库与权限"),
+    ("entity.", "共享数据"),
+    ("multiplayer.", "协作会话"),
 ];
 
 /// The digest email. `events` is what [`load`] returned.
@@ -275,21 +275,13 @@ pub fn render(
 ) -> Email {
     let last_day = (period.end - TimeDelta::days(1)).date_naive();
     let when = match cadence {
-        DigestCadence::Daily => last_day.format("%A, %-d %B %Y").to_string(),
+        DigestCadence::Daily => last_day.format("%Y-%m-%d").to_string(),
         DigestCadence::Weekly => {
             let first = period.start.date_naive();
-            if first.format("%B %Y").to_string() == last_day.format("%B %Y").to_string() {
-                format!("{}–{}", first.format("%-d"), last_day.format("%-d %B %Y"))
-            } else {
-                format!(
-                    "{} – {}",
-                    first.format("%-d %B"),
-                    last_day.format("%-d %B %Y")
-                )
-            }
+            format!("{} 至 {}", first.format("%Y-%m-%d"), last_day.format("%Y-%m-%d"))
         }
     };
-    let subject = format!("{team_name}: activity for {when}");
+    let subject = format!("{team_name}：{when} 活动摘要");
 
     let capped = events.len() > MAX_EVENTS as usize;
     let events = &events[..events.len().min(MAX_EVENTS as usize)];
@@ -298,18 +290,13 @@ pub fn render(
         .filter_map(|e| e.actor_email.as_deref())
         .collect();
     let summary = format!(
-        "{}{} by {} {}.",
-        if capped { "Over " } else { "" },
-        plural(events.len(), "event", "events"),
+        "共 {}{} 条事件，涉及 {} 位成员。",
+        if capped { "超过 " } else { "" },
+        events.len(),
         people.len(),
-        if people.len() == 1 {
-            "person"
-        } else {
-            "people"
-        }
     );
 
-    let mut email = Email::new(subject, format!("Activity in \"{team_name}\" — {when}"))
+    let mut email = Email::new(subject, format!("“{team_name}”活动摘要 — {when}"))
         .preheader(summary.clone())
         .paragraph(summary);
     for (prefix, label) in GROUPS {
@@ -324,7 +311,7 @@ pub fn render(
 
     let stamp = match cadence {
         DigestCadence::Daily => "%H:%M",
-        DigestCadence::Weekly => "%a %-d %b %H:%M",
+        DigestCadence::Weekly => "%m-%d %H:%M",
     };
     // Display names are free text and may collide; add the address when they do.
     let mut names: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
@@ -348,7 +335,7 @@ pub fn render(
             line.text
         );
         if let Some(v) = &line.vault {
-            let _ = write!(text, " (in \"{v}\")");
+            let _ = write!(text, "（保险库“{v}”）");
         }
         if let Some(m) = &line.meta {
             let _ = write!(text, " — {m}");
@@ -356,28 +343,17 @@ pub fn render(
         lines.push(text);
     }
     if events.len() > MAX_LINES {
-        lines.push(format!(
-            "… {} not shown.",
-            plural(events.len() - MAX_LINES, "more event", "more events")
-        ));
+        lines.push(format!("… 其余 {} 条事件未展开。", events.len() - MAX_LINES));
     }
     email
-        .log("Timeline (UTC):", lines)
+        .log("时间线（UTC）：", lines)
         .outro(format!(
-            "You receive this because you turned on the activity digest for \"{team_name}\"."
+            "你收到此邮件是因为你订阅了团队“{team_name}”的活动摘要。"
         ))
         .secondary(
-            "Change or stop it in the team settings",
+            "可在团队设置中修改或退订",
             format!("{}/team/{team_id}", web_url.trim_end_matches('/')),
         )
-}
-
-fn plural(n: usize, one: &str, many: &str) -> String {
-    if n == 1 {
-        format!("1 {one}")
-    } else {
-        format!("{n} {many}")
-    }
 }
 
 struct Line {
@@ -407,57 +383,47 @@ fn len_of(d: &serde_json::Value, key: &str) -> usize {
 
 fn role_text(r: Option<&str>) -> String {
     match r {
-        Some("viewer") => "can view".into(),
-        Some("editor") => "can edit".into(),
-        Some("manager") => "can manage".into(),
-        Some("owner") => "Owner".into(),
-        Some("admin") => "Admin".into(),
-        Some("member") => "Member".into(),
+        Some("viewer") => "只读".into(),
+        Some("editor") => "可编辑".into(),
+        Some("manager") => "可管理".into(),
+        Some("owner") => "所有者".into(),
+        Some("admin") => "管理员".into(),
+        Some("member") => "成员".into(),
         Some(other) => other.into(),
         None => String::new(),
     }
 }
 
 fn kind_label(kind: Option<&str>, count: u64) -> String {
-    let (one, many) = match kind {
-        Some("host") => ("a host", "hosts"),
-        Some("group") => ("a group", "groups"),
-        Some("ssh_key") => ("an SSH key", "SSH keys"),
-        Some("ssh_certificate") => ("a certificate", "certificates"),
-        Some("identity") => ("an identity", "identities"),
-        Some("known_host") => ("a known host", "known hosts"),
-        Some("snippet") => ("a snippet", "snippets"),
-        Some("snippet_package") => ("a snippet package", "snippet packages"),
-        Some("host_snippet") => ("a snippet target", "snippet targets"),
-        Some("pf_rule") => ("a port forwarding rule", "port forwarding rules"),
-        Some("proxy") => ("a proxy", "proxies"),
-        Some("host_chain") => ("a host chain", "host chains"),
-        Some("tag") => ("a tag", "tags"),
-        Some("tag_host") => ("a tag link", "tag links"),
-        Some("ssh_config") => ("an SSH config", "SSH configs"),
-        Some("telnet_config") => ("a Telnet config", "Telnet configs"),
-        Some("webdav_config") => ("a WebDAV config", "WebDAV configs"),
-        Some("serial_config") => ("a serial config", "serial configs"),
-        Some("port_knocking") => ("a port knocking", "port knockings"),
-        Some("workspace") => ("a workspace", "workspaces"),
-        Some("workspace_template") => ("a workspace template", "workspace templates"),
-        Some("log_bookmark") => ("a log bookmark", "log bookmarks"),
-        Some("color_scheme") => ("a colour scheme", "colour schemes"),
-        Some("cloud_import") => ("a cloud import", "cloud imports"),
-        Some(k) => {
-            return if count == 1 {
-                format!("a {k}")
-            } else {
-                format!("{count} {k}s")
-            };
-        }
-        None => ("an item", "items"),
+    let label = match kind {
+        Some("host") => "主机",
+        Some("group") => "分组",
+        Some("ssh_key") => "SSH 密钥",
+        Some("ssh_certificate") => "SSH 证书",
+        Some("identity") => "身份凭据",
+        Some("known_host") => "已知主机",
+        Some("snippet") => "代码片段",
+        Some("snippet_package") => "代码片段包",
+        Some("host_snippet") => "代码片段关联",
+        Some("pf_rule") => "端口转发规则",
+        Some("proxy") => "代理",
+        Some("host_chain") => "跳板链",
+        Some("tag") => "标签",
+        Some("tag_host") => "标签关联",
+        Some("ssh_config") => "SSH 配置",
+        Some("telnet_config") => "Telnet 配置",
+        Some("webdav_config") => "WebDAV 配置",
+        Some("serial_config") => "串口配置",
+        Some("port_knocking") => "端口敲门",
+        Some("workspace") => "工作区",
+        Some("workspace_template") => "工作区模板",
+        Some("log_bookmark") => "日志书签",
+        Some("color_scheme") => "配色方案",
+        Some("cloud_import") => "云导入",
+        Some(k) => return format!("{count} 个 {k}"),
+        None => "项目",
     };
-    if count == 1 {
-        one.to_string()
-    } else {
-        format!("{count} {many}")
-    }
+    format!("{count} 个{label}")
 }
 
 /// Same sentences the desktop activity log shows (`apps/desktop/src/team/activity.ts`).
@@ -467,12 +433,12 @@ fn describe(e: &DigestEvent) -> Line {
         .actor_name
         .clone()
         .or_else(|| e.actor_email.clone())
-        .unwrap_or_else(|| "Someone".into());
+        .unwrap_or_else(|| "某位成员".into());
     let target = e
         .target_email
         .clone()
         .or_else(|| str_of(d, "email").map(str::to_string))
-        .unwrap_or_else(|| "a member".into());
+        .unwrap_or_else(|| "一名成员".into());
     let is_self = e.target_user.is_some() && e.target_user == e.actor_id;
     let vault = e
         .vault_name
@@ -485,143 +451,137 @@ fn describe(e: &DigestEvent) -> Line {
     let mut meta = None;
     let text = match e.action.as_str() {
         "team.created" => match name {
-            Some(n) => format!("created the team \"{n}\""),
-            None => "created the team".into(),
+            Some(n) => format!("创建了团队“{n}”"),
+            None => "创建了团队".into(),
         },
-        "team.renamed" => format!("renamed the team to \"{}\"", name.unwrap_or("…")),
+        "team.renamed" => format!("将团队重命名为“{}”", name.unwrap_or("…")),
         "team.settings" => match (
             bool_of(d, "multiplayer_enabled"),
             bool_of(d, "require_mfa"),
             bool_of(d, "presence_enabled"),
         ) {
-            (Some(on), _, _) => format!("{} Multiplayer", if on { "enabled" } else { "disabled" }),
-            (_, Some(on), _) => format!(
-                "{} 2FA for the team",
-                if on { "required" } else { "stopped requiring" }
-            ),
-            (_, _, Some(on)) => format!("{} presence", if on { "enabled" } else { "disabled" }),
-            _ => "changed team settings".into(),
+            (Some(on), _, _) => format!("{}了多人协作会话", if on { "启用" } else { "关闭" }),
+            (_, Some(on), _) => format!("{}了团队强制双重认证", if on { "开启" } else { "关闭" }),
+            (_, _, Some(on)) => format!("{}了在线状态显示", if on { "启用" } else { "关闭" }),
+            _ => "修改了团队设置".into(),
         },
         "member.role" => {
             if prev.is_some() {
-                meta = Some(format!("was {}", role_text(prev)));
+                meta = Some(format!("原角色：{}", role_text(prev)));
             }
             format!(
-                "changed {} role to {}",
+                "将{}的角色修改为 {}",
                 if is_self {
-                    "their own".to_string()
+                    "自己".to_string()
                 } else {
-                    format!("{target}'s")
+                    target.clone()
                 },
                 role_text(role)
             )
         }
         "member.removed" => {
             if prev.is_some() {
-                meta = Some(format!("was {}", role_text(prev)));
+                meta = Some(format!("原角色：{}", role_text(prev)));
             } else if str_of(d, "account") == Some("converted") {
-                meta = Some("account converted to individual".into());
+                meta = Some("账号已转为个人账号".into());
             }
-            format!("removed {target} from the team")
+            format!("将 {target} 移出了团队")
         }
         "member.account_deleted" => {
             if role.is_some() {
-                meta = Some(format!("was {}", role_text(role)));
+                meta = Some(format!("原角色：{}", role_text(role)));
             }
-            format!("deleted {target}'s account")
+            format!("删除了 {target} 的账号")
         }
         "member.left" => {
             if str_of(d, "account") == Some("converted") {
-                meta = Some("account converted to individual".into());
+                meta = Some("账号已转为个人账号".into());
             }
-            "left the team".into()
+            "退出了团队".into()
         }
         "invite.created" => {
             let n = len_of(d, "vault_ids");
             if n > 0 {
-                meta = Some(format!("with access to {}", plural(n, "vault", "vaults")));
+                meta = Some(format!("可访问 {n} 个保险库"));
             }
-            let mut t = format!("invited {}", str_of(d, "email").unwrap_or("someone"));
+            let mut t = format!("邀请了 {}", str_of(d, "email").unwrap_or("新成员"));
             if role.is_some() {
-                let _ = write!(t, " as {}", role_text(role));
+                let _ = write!(t, "（{}）", role_text(role));
             }
             t
         }
         "invite.revoked" => format!(
-            "revoked the invitation for {}",
-            str_of(d, "email").unwrap_or("someone")
+            "撤销了对 {} 的邀请",
+            str_of(d, "email").unwrap_or("某用户")
         ),
         "invite.accepted" => {
-            let mut t = String::from("joined the team");
+            let mut t = String::from("加入了团队");
             if role.is_some() {
-                let _ = write!(t, " as {}", role_text(role));
+                let _ = write!(t, "（{}）", role_text(role));
             }
             t
         }
         "vault.created" => {
             let n = len_of(d, "members");
             if n > 0 {
-                meta = Some(format!("shared with {}", plural(n, "member", "members")));
+                meta = Some(format!("已共享给 {n} 位成员"));
             }
-            format!("created the vault \"{}\"", vault.as_deref().unwrap_or("…"))
+            format!("创建了保险库“{}”", vault.as_deref().unwrap_or("…"))
         }
-        "vault.renamed" => format!("renamed a vault to \"{}\"", name.unwrap_or("…")),
+        "vault.renamed" => format!("将保险库重命名为“{}”", name.unwrap_or("…")),
         "vault.deleted" => {
             if let Some(n) = num_of(d, "members") {
-                meta = Some(format!("{n} member(s) lost access"));
+                meta = Some(format!("{n} 位成员失去访问权限"));
             }
             format!(
-                "deleted the vault \"{}\"",
+                "删除了保险库“{}”",
                 name.or(vault.as_deref()).unwrap_or("…")
             )
         }
-        "vault.access_granted" => format!("gave {target} access ({})", role_text(role)),
+        "vault.access_granted" => format!("向 {target} 授予访问权限（{}）", role_text(role)),
         "vault.access_changed" => {
             if prev.is_some() {
-                meta = Some(format!("was {}", role_text(prev)));
+                meta = Some(format!("原权限：{}", role_text(prev)));
             }
-            format!("changed {target}'s access to {}", role_text(role))
+            format!("将 {target} 的访问权限修改为 {}", role_text(role))
         }
         "vault.access_revoked" => {
             if prev.is_some() {
-                meta = Some(format!("was {}", role_text(prev)));
+                meta = Some(format!("原权限：{}", role_text(prev)));
             }
             if bool_of(d, "self") == Some(true) {
-                "left the vault".into()
+                "退出了保险库".into()
             } else {
-                format!("removed {target}'s access")
+                format!("移除了 {target} 的访问权限")
             }
         }
         "vault.key_rotated" => {
             let dropped = len_of(d, "access_dropped");
-            let mut m = format!(
-                "re-sealed for {}",
-                plural(len_of(d, "resealed_for"), "member", "members")
-            );
+            let mut m = format!("已为 {} 位成员重新封装密钥", len_of(d, "resealed_for"));
             if dropped > 0 {
-                let _ = write!(m, ", {dropped} lost access");
+                let _ = write!(m, "，{dropped} 位成员失去访问权限");
             }
             meta = Some(m);
             match num_of(d, "key_version") {
-                Some(v) => format!("rotated the vault key (v{v})"),
-                None => "rotated the vault key".into(),
+                Some(v) => format!("轮换了保险库密钥（v{v}）"),
+                None => "轮换了保险库密钥".into(),
             }
         }
         "entity.created" => format!(
-            "added {}",
+            "新增了 {}",
             kind_label(str_of(d, "kind"), num_of(d, "count").unwrap_or(1))
         ),
         "entity.updated" => format!(
-            "updated {}",
+            "更新了 {}",
             kind_label(str_of(d, "kind"), num_of(d, "count").unwrap_or(1))
         ),
         "entity.deleted" => format!(
-            "removed {}",
+            "删除了 {}",
             kind_label(str_of(d, "kind"), num_of(d, "count").unwrap_or(1))
         ),
-        "multiplayer.started" => "started a multiplayer session".into(),
-        "multiplayer.joined" => "joined a multiplayer session".into(),
-        "multiplayer.stopped" => "stopped a multiplayer session".into(),
+        "multiplayer.started" => "发起了多人协作会话".into(),
+        "multiplayer.joined" => "加入了多人协作会话".into(),
+        "multiplayer.stopped" => "结束了多人协作会话".into(),
         other => other.replacen('.', ": ", 1).replace('_', " "),
     };
     // Vault names only matter for vault-scoped events; "name" in team events
@@ -851,15 +811,15 @@ mod tests {
             email.subject.clone(),
             email.text("Termoso", "https://cabinet.example"),
         );
-        assert_eq!(subject, "Ops: activity for Monday, 14 September 2026");
-        assert!(text.contains("3 events by 1 person."));
-        assert!(text.contains("  Invitations: 1\n"));
-        assert!(text.contains("  Shared data: 1\n"));
+        assert_eq!(subject, "Ops：2026-09-14 活动摘要");
+        assert!(text.contains("共 3 条事件，涉及 1 位成员。"));
+        assert!(text.contains("  团队邀请: 1\n"));
+        assert!(text.contains("  共享数据: 1\n"));
         assert!(text.contains(
-            "09:12  Alice invited bob@example.com as Admin (in \"Staging\") — with access to 1 vault"
+            "09:12  Alice 邀请了 bob@example.com（管理员）（保险库“Staging”） — 可访问 1 个保险库"
         ));
-        assert!(text.contains("Alice added 3 hosts (in \"Staging\")"));
-        assert!(text.contains("Alice gave bob@example.com access (can edit)"));
+        assert!(text.contains("Alice 新增了 3 个主机（保险库“Staging”）"));
+        assert!(text.contains("Alice 向 bob@example.com 授予访问权限（可编辑）"));
         assert!(text.contains("https://cabinet.example/team/00000000-0000-0000-0000-000000000000"));
     }
 
@@ -884,8 +844,8 @@ mod tests {
             email.subject.clone(),
             email.text("Termoso", "https://cabinet.example"),
         );
-        assert_eq!(subject, "Ops: activity for 31 August – 6 September 2026");
-        assert!(text.contains("… 5 more events not shown."));
-        assert!(text.contains("Mon 14 Sep 09:12"));
+        assert_eq!(subject, "Ops：2026-08-31 至 2026-09-06 活动摘要");
+        assert!(text.contains("… 其余 5 条事件未展开。"));
+        assert!(text.contains("09-14 09:12"));
     }
 }

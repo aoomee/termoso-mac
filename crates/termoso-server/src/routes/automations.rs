@@ -731,39 +731,45 @@ async fn alert(state: &AppState, a: &Automation, run: &AutomationRun) {
     );
     let (subject, title) = match run.status.as_str() {
         "done" => (
-            format!("Automation ran: {} ({team_name})", a.name),
-            "Scheduled run finished".to_string(),
+            format!("自动化任务已完成：{}（{team_name}）", a.name),
+            "定时任务已完成".to_string(),
         ),
         "missed" => (
-            format!("Automation missed: {} ({team_name})", a.name),
-            "Nobody picked up a scheduled run".to_string(),
+            format!("自动化任务未执行：{}（{team_name}）", a.name),
+            "无执行器认领本次定时任务".to_string(),
         ),
         _ => (
-            format!("Automation failed: {} ({team_name})", a.name),
-            "Scheduled run failed".to_string(),
+            format!("自动化任务失败：{}（{team_name}）", a.name),
+            "定时任务执行失败".to_string(),
         ),
     };
+    let status_label = match run.status.as_str() {
+        "done" => "已完成",
+        "missed" => "已错过",
+        "failed" => "失败",
+        other => other,
+    };
     let mut msg = crate::mail::Email::new(subject, title)
-        .row("Automation", &a.name)
-        .row("Team", &team_name)
-        .row("Scheduled for", run.scheduled_for.to_rfc3339())
-        .row("Status", &run.status);
+        .row("自动化任务", &a.name)
+        .row("团队", &team_name)
+        .row("计划时间", run.scheduled_for.to_rfc3339())
+        .row("状态", status_label);
     if run.status == "missed" {
         msg = msg.paragraph(
-            "No executor (API bridge or a desktop with “run team automations” on) claimed the run within 15 minutes. Check that one is online and can open the vault.",
+            "15 分钟内没有任何执行器（API 桥接或启用了“运行团队自动化任务”的桌面端）认领该任务。请检查执行器是否在线且拥有对应保险库访问权限。",
         );
     } else {
         // Only counts: which hosts and why is in the sealed results, which
         // the server cannot (and must not) read.
         msg = msg.row(
-            "Hosts",
-            format!("{} failed of {}", run.hosts_failed, run.hosts_total),
+            "主机",
+            format!("共 {} 台，失败 {} 台", run.hosts_total, run.hosts_failed),
         );
         if let Some(e) = &run.error {
-            msg = msg.paragraph(format!("Run error: {e}"));
+            msg = msg.paragraph(format!("运行错误：{e}"));
         }
     }
-    msg = msg.button("Open automations", &url);
+    msg = msg.button("查看自动化任务", &url);
     for rcpt in to {
         if let Err(e) = mailer.send(&rcpt, &msg).await {
             tracing::warn!(error = %e, "automation alert e-mail");

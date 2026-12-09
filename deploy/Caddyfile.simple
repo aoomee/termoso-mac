@@ -1,0 +1,11 @@
+# 极简单域名版 Caddy 反代配置（配合 deploy/docker-compose.simple.yml --profile proxy）
+# 自动通过 Let's Encrypt 申请并续期 HTTPS 证书。
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$TERMOSO_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy api:8080
+}

@@ -165,8 +165,8 @@ pub async fn totp_disable(
     users::notify(
         &state,
         &u.email,
-        "authenticator app removed",
-        "Two-factor authentication with an authenticator app was turned off for your account.",
+        "已移除身份验证器应用",
+        "你的账号已关闭基于身份验证器应用的双重认证。",
     )
     .await;
     events::publish(&state, Event::AccountUpdated { user_id: u.id })
@@ -228,8 +228,8 @@ pub async fn backup_codes(
     users::notify(
         &state,
         &u.email,
-        "backup codes regenerated",
-        "New two-factor backup codes were generated for your account. The previous codes no longer work.",
+        "备用验证码已重新生成",
+        "你的账号已生成新的双重认证备用验证码，之前的备用验证码已失效。",
     )
     .await;
     Ok(Json(BackupCodes { codes }))
@@ -356,8 +356,8 @@ pub async fn webauthn_delete(
     users::notify(
         &state,
         &u.email,
-        "security key removed",
-        &format!("The security key \"{name}\" was removed from your account."),
+        "已移除安全密钥",
+        &format!("安全密钥“{name}”已从你的账号中移除。"),
     )
     .await;
     events::publish(

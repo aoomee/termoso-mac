@@ -59,7 +59,8 @@ FROM gcr.io/distroless/cc-debian12:nonroot
 COPY --from=server /termoso-server /usr/local/bin/termoso-server
 COPY --from=web /web/dist /app/web
 ENV TERMOSO_BIND=0.0.0.0:8080 \
-    TERMOSO_WEB_DIR=/app/web
+    TERMOSO_WEB_DIR=/app/web \
+    TERMOSO_DOCS=false
 EXPOSE 8080
 USER nonroot
 ENTRYPOINT ["/usr/local/bin/termoso-server"]

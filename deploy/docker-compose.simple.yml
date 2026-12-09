@@ -1,0 +1,112 @@
+# Termoso 极简单域名自托管栈（推荐个人 / 小团队使用）
+#
+# 与标准版 docker-compose.yml 的区别：
+#   - 只需 1 个域名（无需额外配置 S3 子域名和 RustFS 容器）
+#   - 加密会话日志直接保存在本地 Docker 数据卷（TERMOSO_LOGS_DIR）
+#   - 默认隐藏内置文档（TERMOSO_DOCS=false）
+#
+# 启动方式：
+#   cp deploy/.env.example deploy/.env
+#   # 编辑 deploy/.env，至少填写 TERMOSO_MASTER_KEY、POSTGRES_PASSWORD、TERMOSO_PUBLIC_URL、TERMOSO_ADMIN_EMAILS
+#   # 如使用内置 Caddy 自动 HTTPS，额外填写 TERMOSO_DOMAIN 和 ACME_EMAIL
+#   docker compose -f deploy/docker-compose.simple.yml --profile proxy up -d --wait
+#   # 如服务器已有 Nginx / 宝塔 / 1Panel / Cloudflare Tunnel，去掉 --profile proxy 直接反代 127.0.0.1:8080：
+#   docker compose -f deploy/docker-compose.simple.yml up -d --wait
+
+name: termoso
+
+services:
+  api:
+    image: ghcr.io/aoomee/termoso-server:${TERMOSO_VERSION:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: ${TERMOSO_ENV_FILE:-.env}
+    environment:
+      TERMOSO_BIND: 0.0.0.0:8080
+      TERMOSO_DATABASE_URL: postgres://termoso:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/termoso
+      TERMOSO_REDIS_URL: redis://redis:6379
+      TERMOSO_LOGS_DIR: /var/lib/termoso/logs
+      TERMOSO_DOCS: ${TERMOSO_DOCS:-false}
+      TERMOSO_MIN_CLIENT_VERSION: ${TERMOSO_MIN_CLIENT_VERSION:-0.12.1}
+      TERMOSO_TRUST_PROXY: "true"
+    ports:
+      - "${TERMOSO_LISTEN:-127.0.0.1}:${TERMOSO_PORT:-8080}:8080"
+    volumes:
+      - logs:/var/lib/termoso/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/termoso-server", "--healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: termoso
+      POSTGRES_DB: termoso
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U termoso -d termoso"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    profiles: ["proxy"]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      TERMOSO_DOMAIN: ${TERMOSO_DOMAIN:-}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile.simple:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres:
+  redis:
+  logs:
+  caddy_data:
+  caddy_config:

@@ -871,11 +871,11 @@ pub async fn test_email(
     let to =
         crate::util::normalize_email(&req.to).ok_or_else(|| Error::bad_request("Invalid email"))?;
     let email = crate::mail::Email::new(
-        format!("{}: test email", state.cfg.server_name),
-        "Outgoing email works",
+        format!("{}：测试邮件", state.cfg.server_name),
+        "发信配置正常",
     )
-    .paragraph("If you can read this, outgoing email from your Termoso server works.")
-    .outro("This message was requested from the admin settings; nothing else is configured by it.");
+    .paragraph("如果你能看到这封邮件，说明你的 Termoso 服务器 SMTP 发信配置已正常工作。")
+    .outro("此邮件由管理员设置中的测试按钮触发，不会修改任何其他配置。");
     mailer
         .send(&to, &email)
         .await

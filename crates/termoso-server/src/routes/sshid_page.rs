@@ -110,16 +110,16 @@ fn requires(t: SshIdKeyType) -> &'static str {
     match t {
         SshIdKeyType::Ed25519 => "OpenSSH 6.5+",
         SshIdKeyType::Ecdsa => "OpenSSH 5.7+",
-        SshIdKeyType::Rsa => "any OpenSSH",
+        SshIdKeyType::Rsa => "任意版本 OpenSSH",
         SshIdKeyType::EcdsaSk | SshIdKeyType::Ed25519Sk => "OpenSSH 8.2+",
     }
 }
 
 const CSS: &str = r#"
-:root{--bg:#0F1320;--surface:#1C2032;--raised:#262B3F;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--text:#F1F3F8;--muted:#8D91A5;--dim:#5A5E73;--accent:#2BB884;--accent2:#1F8F66;--sky:#5AA9E6;--mono:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace}
+:root{--bg:#0F121A;--surface:#161A24;--raised:#1E2331;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--text:#F3F5F9;--muted:#8E97AA;--dim:#5A6275;--accent:#3898FF;--accent2:#0071E3;--sky:#5AA9E6;--mono:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace}
 *{box-sizing:border-box}
-html{background:var(--bg);color:var(--text);font:16px/1.55 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-body{margin:0;background:radial-gradient(900px 420px at 50% -120px,rgba(43,184,132,.14),transparent 70%),var(--bg)}
+html{background:var(--bg);color:var(--text);font:16px/1.6 'Inter',system-ui,-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:radial-gradient(900px 420px at 50% -120px,rgba(0,113,227,.18),transparent 70%),var(--bg)}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:760px;margin:0 auto;padding:28px 24px 56px}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:56px}
@@ -127,27 +127,27 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;ma
 .brand svg{width:40px;height:40px;flex:none}
 .brand b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
 .brand small{display:block;color:var(--muted);font-size:13px;line-height:1.2}
-.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid transparent;cursor:pointer;white-space:nowrap}
-.btn-primary{background:var(--accent);color:#0B1A14}
-.btn-primary:hover{background:#3BC893}
-h1{font-size:40px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--accent2);color:#FFFFFF;box-shadow:0 2px 10px rgba(0,113,227,.3)}
+.btn-primary:hover{background:var(--accent)}
+h1{font-size:38px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
 h1 .at{color:var(--accent)}
-.lead{color:var(--muted);margin:0 0 28px;font-size:17px}
-h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:44px 0 14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.lead{color:var(--muted);margin:0 0 28px;font-size:16px}
+h2{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:44px 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dd{position:relative}
-.dd>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:9px;background:var(--raised);border:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer;user-select:none}
+.dd>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;background:var(--raised);border:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer;user-select:none}
 .dd>summary::-webkit-details-marker{display:none}
 .dd>summary:hover{border-color:var(--line2)}
 .dd>summary .chev{width:10px;height:10px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
 .dd[open]>summary .chev{transform:translateY(2px) rotate(-135deg)}
-.menu{position:absolute;top:calc(100% + 6px);min-width:260px;background:var(--raised);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.45);z-index:5}
+.menu{position:absolute;top:calc(100% + 6px);min-width:260px;background:var(--raised);border:1px solid var(--line2);border-radius:16px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.45);z-index:5}
 .dd.right .menu{right:0}
 .menu .grp{padding:8px 12px 4px;font-size:12px;color:var(--muted)}
 .menu .grp+.item{margin-top:0}
 .menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
-.item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .item:hover{background:rgba(255,255,255,.06)}
 .item .t{display:block;font-size:14px;font-weight:500}
 .item .s{display:block;font-size:12px;color:var(--muted)}
@@ -156,12 +156,12 @@ h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:44px 0 14px}
 .item.none .t{color:var(--muted)}
 .item .n{font-size:12px;color:var(--muted);flex:none}
 .hw{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sky);margin-left:6px;vertical-align:1px}
-.code{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.code{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 .code pre{margin:0;flex:1;overflow:auto;font:14px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--text)}
 .code .u{color:var(--sky)}
 .code .k{color:var(--accent)}
 .cmd{display:none}.cmd.on{display:flex}
-.copy{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:pointer}
+.copy{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:pointer}
 .copy:hover{color:var(--text);border-color:var(--line2)}
 .copy svg{width:16px;height:16px}
 .copy .y{display:none}.copy.ok .y{display:block;color:var(--accent)}.copy.ok .c{display:none}
@@ -169,7 +169,7 @@ h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:44px 0 14px}
 ol.steps{margin:0;padding:0 0 0 24px;color:var(--text)}
 ol.steps li{margin:6px 0}
 ol.steps b{font-weight:600}
-code{font:13px var(--mono);background:rgba(255,255,255,.07);padding:2px 6px;border-radius:5px}
+code{font:13px var(--mono);background:rgba(255,255,255,.07);padding:2px 6px;border-radius:6px}
 .faq{border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 2px;font-weight:600;font-size:15px;cursor:pointer}
@@ -180,7 +180,7 @@ code{font:13px var(--mono);background:rgba(255,255,255,.07);padding:2px 6px;bord
 .faq details[open] summary .pm:after{transform:rotate(0)}
 .faq .body{padding:0 2px 18px;color:var(--muted);font-size:15px}
 .faq .body p{margin:0 0 10px}
-.faq pre{margin:10px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font:13px/1.5 var(--mono);overflow:auto;color:var(--text)}
+.faq pre{margin:10px 0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font:13px/1.5 var(--mono);overflow:auto;color:var(--text)}
 .keys{margin:0;padding:0;list-style:none}
 .keys li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .keys li:first-child{border-top:0}
@@ -197,7 +197,7 @@ footer h4{margin:0 0 10px;font-size:14px;font-weight:600}
 footer a{display:block;color:var(--muted);margin:6px 0}
 footer a:hover{color:var(--text)}
 .fine{grid-column:1/-1;color:var(--dim);font-size:12px;padding-top:18px;border-top:1px solid var(--line)}
-@media (max-width:600px){h1{font-size:30px}.wrap{padding:20px 16px 40px}header{margin-bottom:36px}.btn{padding:0 12px}footer{grid-template-columns:1fr 1fr}footer .fb{grid-column:1/-1}.menu{min-width:220px}}
+@media (max-width:600px){h1{font-size:28px}.wrap{padding:20px 16px 40px}header{margin-bottom:36px}.btn{padding:0 14px}footer{grid-template-columns:1fr 1fr}footer .fb{grid-column:1/-1}.menu{min-width:220px}}
 "#;
 
 const JS: &str = r#"
@@ -219,19 +219,19 @@ else{var r=document.createRange();r.selectNodeContents(el);var s=getSelection();
 })();
 "#;
 
-const LOGO: &str = r##"<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#12151F"/><path d="M16 20h32v8H36v20h-8V28H16z" fill="#2BB884"/><rect x="42" y="40" width="8" height="8" rx="2" fill="#5AA9E6"/></svg>"##;
+const LOGO: &str = r##"<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#12151F"/><path d="M16 20h32v8H36v20h-8V28H16z" fill="#2BB884"/><rect x="42" y="40" width="8" height="8" rx="2" fill="#5AA9E6"/></svg>"##;
 
 const COPY_ICON: &str = r#"<svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>"#;
 
 fn document(title: &str, description: &str, body: &str, nonce: &str) -> String {
     format!(
         r##"<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0F1320">
+<meta name="theme-color" content="#0F121A">
 <meta name="robots" content="noindex">
 <meta name="description" content="{description}">
 <title>{title}</title>
@@ -278,7 +278,7 @@ fn respond(status: StatusCode, html: String, nonce: &str, cache: &'static str) -
 
 fn header_html(server_name: &str, home_url: &str) -> String {
     format!(
-        r#"<header><a class="brand" href="{home}">{LOGO}<span><b>SSH ID</b><small>SSH keys · {name}</small></span></a><a class="btn btn-primary" href="{home}">Create SSH ID with Termoso</a></header>"#,
+        r#"<header><a class="brand" href="{home}">{LOGO}<span><b>SSH ID</b><small>SSH 公钥 · {name}</small></span></a><a class="btn btn-primary" href="{home}">使用 Termoso 创建 SSH ID</a></header>"#,
         home = escape(home_url),
         name = escape(server_name),
     )
@@ -290,23 +290,23 @@ fn footer_html(home_url: &str, server_name: &str, docs_url: Option<&str>) -> Str
         Some(d) => {
             let d = escape(d);
             format!(
-                r#"<a href="{d}">Documentation</a><a href="{d}/keychain/ssh-id">How SSH ID works</a>"#
+                r#"<a href="{d}">使用文档</a><a href="{d}/keychain/ssh-id">SSH ID 工作原理</a>"#
             )
         }
         None => String::new(),
     };
     format!(
-        r#"<footer><div class="fb"><a class="brand" href="{home}">{LOGO}<span><b>Termoso</b></span></a><p>Software should report to you, not on you.<br>Free, open source, self-hosted.</p></div>
-<div><h4>Resources</h4><a href="https://github.com/termoso/termoso/releases/latest">Download</a>{docs}</div>
-<div><h4>Project</h4><a href="https://github.com/termoso/termoso">GitHub</a><a href="https://github.com/termoso/termoso/issues">Issues</a><a href="https://github.com/termoso/termoso/blob/main/LICENSE">License (AGPL-3.0)</a></div>
-<div class="fine">SSH ID is served by {name}. Only public keys are published — they can verify a signature, never make one.</div></footer>"#,
+        r#"<footer><div class="fb"><a class="brand" href="{home}">{LOGO}<span><b>Termoso</b></span></a><p>向你汇报，而非上报你的软件。<br>免费、开源、支持自托管。</p></div>
+<div><h4>资源</h4><a href="https://github.com/aoomee/termoso-mac/releases/latest">下载客户端</a>{docs}</div>
+<div><h4>项目</h4><a href="https://github.com/aoomee/termoso-mac">GitHub</a><a href="https://github.com/aoomee/termoso-mac/issues">问题反馈</a><a href="https://github.com/aoomee/termoso-mac/blob/main/LICENSE">开源协议 (AGPL-3.0)</a></div>
+<div class="fine">SSH ID 由 {name} 提供服务。此处仅发布公钥——公钥仅用于验证签名，无法生成签名。</div></footer>"#,
         name = escape(server_name),
     )
 }
 
 fn copy_btn(target: &str) -> String {
     format!(
-        r#"<button class="copy" type="button" data-copy="{target}" aria-label="Copy">{COPY_ICON}</button>"#
+        r#"<button class="copy" type="button" data-copy="{target}" aria-label="复制">{COPY_ICON}</button>"#
     )
 }
 
@@ -317,10 +317,10 @@ fn command_html(url: &str, type_menu: &str) -> String {
     format!(
         r##"<div class="card">
 <div class="bar">
-<details class="dd"><summary><span id="cmd-label">Shell command</span><i class="chev"></i></summary><div class="menu">
-<button class="item sel" type="button" data-cmd="sh" data-label="Shell command"><span><span class="t">Shell command</span><span class="s">bash, zsh, fish — Linux, macOS, WSL</span></span><i class="ck"></i></button>
-<button class="item" type="button" data-cmd="ps" data-label="PowerShell command"><span><span class="t">PowerShell command</span><span class="s">Windows OpenSSH</span></span><i class="ck"></i></button>
-<button class="item" type="button" data-cmd="url" data-label="URL"><span><span class="t">URL</span><span class="s">Plain authorized_keys text</span></span><i class="ck"></i></button>
+<details class="dd"><summary><span id="cmd-label">Shell 命令</span><i class="chev"></i></summary><div class="menu">
+<button class="item sel" type="button" data-cmd="sh" data-label="Shell 命令"><span><span class="t">Shell 命令</span><span class="s">bash、zsh、fish — Linux、macOS、WSL</span></span><i class="ck"></i></button>
+<button class="item" type="button" data-cmd="ps" data-label="PowerShell 命令"><span><span class="t">PowerShell 命令</span><span class="s">Windows OpenSSH</span></span><i class="ck"></i></button>
+<button class="item" type="button" data-cmd="url" data-label="URL 地址"><span><span class="t">URL 地址</span><span class="s">纯文本 authorized_keys 内容</span></span><i class="ck"></i></button>
 </div></details>
 {type_menu}
 </div>
@@ -345,27 +345,27 @@ fn faq_common(url: &str, server_name: &str) -> String {
     let name = escape(server_name);
     let mut s = String::new();
     s.push_str(&faq_item(
-        "Where did these keys come from?",
-        "<p>Termoso generates an SSH key pair on every device the account is signed in on, and the owner can add FIDO2 security keys. Only the <em>public</em> halves are uploaded; private keys never leave the device or the security key.</p>",
+        "这些密钥来自哪里？",
+        "<p>Termoso 会在每台已登录该账号的设备上生成专属 SSH 密钥对，账号所有者也可以添加 FIDO2 安全密钥。只有<em>公钥</em>部分会上传到服务器，私钥永远不会离开设备或硬件安全密钥。</p>",
     ));
     s.push_str(&faq_item(
-        "Why are those keys accessible online?",
-        "<p>A public key is meant to be shared — it can only verify a signature, never create one. Publishing them under a handle lets a server trust a <em>person</em> instead of a pasted file: one command installs every current key, and a new or lost laptop is handled by the owner in Termoso, not by editing <code>authorized_keys</code> on every host.</p>",
+        "为什么这些公钥可以公开访问？",
+        "<p>公钥本身就是用来公开分享的——它只能验证签名，无法伪造签名。将公钥发布在固定标识下，可以让服务器直接信任<em>某个用户</em>而不是静态文件：一条命令即可安装该用户的全部有效公钥；更换或丢失设备时，只需在 Termoso 中操作即可生效，无需逐台服务器修改 <code>authorized_keys</code>。</p>",
     ));
     s.push_str(&faq_item(
-        "Why should I trust these keys?",
+        "为什么要信任这些公钥？",
         &format!(
-            "<p>The list is served over HTTPS by <strong>{name}</strong> and can only be changed by someone signed in to this account — protected by a password that never reaches the server and, if enabled, MFA. A device's keys are listed only while that device is signed in; signing it out or removing it withdraws its keys at once.</p><p>If the access matters, compare the fingerprints under “Which keys are published right now?” with what the owner shows you in Termoso. Like any key server, the operator of {name} could in principle serve a different list, so for high-value hosts pin the fingerprints after the first install.</p>"
+            "<p>该列表由 <strong>{name}</strong> 通过 HTTPS 提供，且仅限已登录此账号的用户修改——账号受零知识密码（密码永不发送给服务器）以及 MFA（如已启用）保护。设备公钥仅在该设备保持登录时有效，一旦退出或移除设备，其公钥会立即撤销。</p><p>对于重要主机，建议将“当前已发布哪些公钥？”中的 SHA256 指纹与账号所有者在 Termoso 中展示的指纹逐一核对。与任何密钥服务器一样，高安全主机在首次安装后建议固定指纹。</p>"
         ),
     ));
     s.push_str(&faq_item(
-        "What is the safest option?",
-        "<p><strong>Hardware</strong> keys (ECDSA-SK, ED25519-SK): the private key is inside a FIDO2 security key and every login needs a touch, so malware on the device cannot use or copy it. Among software keys <strong>ED25519</strong> is the modern default; RSA only for hosts that cannot do better.</p>",
+        "哪种密钥类型最安全？",
+        "<p><strong>硬件安全密钥</strong>（ECDSA-SK、ED25519-SK）：私钥保存在 FIDO2 安全密钥内部，每次登录都需物理触碰确认，设备上的恶意软件无法使用或复制。在软件密钥中，推荐现代默认的 <strong>ED25519</strong>；仅在老旧服务器不支持时再使用 RSA。</p>",
     ));
     s.push_str(&faq_item(
-        "Keep it current with AuthorizedKeysCommand",
+        "使用 AuthorizedKeysCommand 保持自动同步",
         &format!(
-            "<p>Instead of appending once, let <code>sshd</code> fetch the list at every login so removed keys stop working immediately:</p><pre>AuthorizedKeysCommand /usr/bin/curl -fs --max-time 5 {u}\nAuthorizedKeysCommandUser nobody</pre><p>Put it in a <code>Match User</code> block in <code>sshd_config</code> and keep a local key as a fallback for when the network is down.</p>"
+            "<p>如果不想手动追加，可让 <code>sshd</code> 在每次登录时实时拉取公钥列表，被移除的密钥将立即失效：</p><pre>AuthorizedKeysCommand /usr/bin/curl -fs --max-time 5 {u}\nAuthorizedKeysCommandUser nobody</pre><p>将其写入 <code>sshd_config</code> 的 <code>Match User</code> 块中，并保留一把本地应急公钥以防断网。</p>"
         ),
     ));
     s
@@ -384,15 +384,14 @@ fn type_item(href: &str, t: SshIdKeyType, n: usize, selected: bool) -> String {
         },
         name = label(t),
         hw = if t.is_hardware() {
-            r#"<i class="hw" title="Security key"></i>"#
+            r#"<i class="hw" title="硬件安全密钥"></i>"#
         } else {
             ""
         },
         req = requires(t),
         count = match n {
-            0 => "no keys".to_string(),
-            1 => "1 key".to_string(),
-            n => format!("{n} keys"),
+            0 => "无公钥".to_string(),
+            n => format!("{n} 个公钥"),
         },
     )
 }
@@ -411,12 +410,12 @@ pub fn handle_page(p: &HandlePage<'_>) -> Response {
     };
     let (url, selected_name) = match p.selected {
         Some(t) => (href_of(t), label(t)),
-        None => (format!("{base_url}/all"), "All types"),
+        None => (format!("{base_url}/all"), "全部类型"),
     };
     let count = |t: SshIdKeyType| p.keys.iter().filter(|k| k.key_type == t).count();
 
     let mut menu = format!(
-        r#"<details class="dd right"><summary>{selected_name}{hw}<i class="chev"></i></summary><div class="menu"><div class="grp">Hardware: security keys</div>"#,
+        r#"<details class="dd right"><summary>{selected_name}{hw}<i class="chev"></i></summary><div class="menu"><div class="grp">硬件：安全密钥</div>"#,
         hw = if p.selected.is_some_and(|t| t.is_hardware()) {
             r#"<i class="hw"></i>"#
         } else {
@@ -426,7 +425,7 @@ pub fn handle_page(p: &HandlePage<'_>) -> Response {
     for t in [SshIdKeyType::EcdsaSk, SshIdKeyType::Ed25519Sk] {
         menu.push_str(&type_item(&href_of(t), t, count(t), p.selected == Some(t)));
     }
-    menu.push_str(r#"<div class="grp">Software</div>"#);
+    menu.push_str(r#"<div class="grp">软件密钥</div>"#);
     for t in [
         SshIdKeyType::Ed25519,
         SshIdKeyType::Ecdsa,
@@ -435,13 +434,12 @@ pub fn handle_page(p: &HandlePage<'_>) -> Response {
         menu.push_str(&type_item(&href_of(t), t, count(t), p.selected == Some(t)));
     }
     menu.push_str(&format!(
-        r#"<hr><a class="item{sel}" href="{all}"><span><span class="t">All types</span><span class="s">Every published key in one list</span></span><span class="n">{n}</span><i class="ck"></i></a></div></details>"#,
+        r#"<hr><a class="item{sel}" href="{all}"><span><span class="t">全部类型</span><span class="s">一个列表包含全部已发布公钥</span></span><span class="n">{n}</span><i class="ck"></i></a></div></details>"#,
         sel = if p.selected.is_none() { " sel" } else { "" },
         all = escape(&format!("{base_url}/all")),
         n = match p.keys.len() {
-            0 => "no keys".to_string(),
-            1 => "1 key".to_string(),
-            n => format!("{n} keys"),
+            0 => "无公钥".to_string(),
+            n => format!("{n} 个公钥"),
         },
     ));
 
@@ -453,19 +451,18 @@ pub fn handle_page(p: &HandlePage<'_>) -> Response {
     let mut keys = String::new();
     if shown.is_empty() {
         keys.push_str(&format!(
-            "<p>No {selected_name} keys are published right now. Device keys appear while the device is signed in to Termoso; hardware keys are added by the owner.</p>"
+            "<p>当前尚未发布 {selected_name} 类型的公钥。设备公钥会在设备登录 Termoso 后自动出现；硬件密钥由账号所有者手动添加。</p>"
         ));
     } else {
         keys.push_str(&format!(
-            "<p>{} {} behind the command above, with SHA256 fingerprints as <code>ssh-keygen -lf</code> prints them:</p><ul class=\"keys\">",
+            "<p>上方命令共包含 {} 个公钥，其 SHA256 指纹（与 <code>ssh-keygen -lf</code> 输出一致）如下：</p><ul class=\"keys\">",
             shown.len(),
-            if shown.len() == 1 { "key is" } else { "keys are" }
         ));
         for (i, k) in shown.iter().enumerate() {
             let fp = fingerprint(&k.public_key).unwrap_or_default();
             let line = format!("{} #SSH ID - @{}", k.public_key, p.handle);
             keys.push_str(&format!(
-                r#"<li><span class="tag">{name}</span><span class="fp">{fp}</span>{cp}<details><summary>Show key</summary><pre id="k-{i}">{line}</pre></details></li>"#,
+                r#"<li><span class="tag">{name}</span><span class="fp">{fp}</span>{cp}<details><summary>查看公钥</summary><pre id="k-{i}">{line}</pre></details></li>"#,
                 name = label(k.key_type),
                 fp = escape(&fp),
                 cp = copy_btn(&format!("k-{i}")),
@@ -477,28 +474,27 @@ pub fn handle_page(p: &HandlePage<'_>) -> Response {
 
     let n_all = p.keys.len();
     let lead = if n_all == 0 {
-        "SSH ID is one address for a person's SSH public keys. This one has no keys published at the moment.".to_string()
+        "SSH ID 为用户的 SSH 公钥提供统一访问地址。当前尚未发布任何公钥。".to_string()
     } else {
         format!(
-            "SSH ID is one address for a person's SSH public keys — every signed-in device and every security key. {n_all} {} published.",
-            if n_all == 1 { "key is" } else { "keys are" }
+            "SSH ID 为用户的 SSH 公钥提供统一访问地址，涵盖每台已登录设备与安全密钥。当前已发布 {n_all} 个公钥。"
         )
     };
 
-    let mut faq = faq_item("Which keys are published right now?", &keys);
+    let mut faq = faq_item("当前已发布哪些公钥？", &keys);
     faq.push_str(&faq_common(&url, p.server_name));
 
     let body = format!(
         r#"{header}
-<h1>SSH keys of <span class="at">@{handle}</span></h1>
+<h1><span class="at">@{handle}</span> 的 SSH 公钥</h1>
 <p class="lead">{lead}</p>
 {command}
-<h2>Next steps</h2>
+<h2>下一步</h2>
 <ol class="steps">
-<li>Run the command on the server, as the user you want to log in as: it appends the public keys to <b>~/.ssh/authorized_keys</b>.</li>
-<li>Connect from any device signed in to Termoso — the matching private key is already there. For hosts that should follow the list automatically, see <b>AuthorizedKeysCommand</b> below.</li>
+<li>在目标服务器上以需要登录的用户身份运行上方命令，公钥会自动追加到 <b>~/.ssh/authorized_keys</b>。</li>
+<li>之后即可从任意已登录 Termoso 的设备直接连接。若希望服务器自动同步公钥变更，请查看下方 <b>AuthorizedKeysCommand</b> 说明。</li>
 </ol>
-<h2>Questions</h2>
+<h2>常见问题</h2>
 <section class="faq">{faq}</section>
 {footer}"#,
         header = header_html(p.server_name, p.home_url),
@@ -509,10 +505,7 @@ pub fn handle_page(p: &HandlePage<'_>) -> Response {
     );
     let html = document(
         &format!("@{} · SSH ID · {}", p.handle, p.server_name),
-        &format!(
-            "Public SSH keys of @{} published with Termoso SSH ID.",
-            p.handle
-        ),
+        &format!("@{} 通过 Termoso SSH ID 发布的 SSH 公钥。", p.handle),
         &body,
         &nonce,
     );
@@ -528,22 +521,22 @@ pub fn index_page(
 ) -> Response {
     let nonce = nonce();
     let b = escape(base);
-    let menu = r#"<details class="dd right"><summary>ED25519<i class="chev"></i></summary><div class="menu"><div class="grp">Append <code>/&lt;type&gt;</code> to the address</div>
-<div class="item"><span><span class="t">ECDSA-SK<i class="hw"></i>, ED25519-SK<i class="hw"></i></span><span class="s">Security keys · OpenSSH 8.2+</span></span></div>
-<div class="item"><span><span class="t">ED25519</span><span class="s">Default when no type is given · OpenSSH 6.5+</span></span></div>
-<div class="item"><span><span class="t">ECDSA, RSA</span><span class="s">For older hosts</span></span></div>
-<hr><div class="item"><span><span class="t">all</span><span class="s">Every type in one list</span></span></div></div></details>"#;
+    let menu = r#"<details class="dd right"><summary>ED25519<i class="chev"></i></summary><div class="menu"><div class="grp">在地址末尾追加 <code>/&lt;type&gt;</code></div>
+<div class="item"><span><span class="t">ECDSA-SK<i class="hw"></i>, ED25519-SK<i class="hw"></i></span><span class="s">硬件安全密钥 · OpenSSH 8.2+</span></span></div>
+<div class="item"><span><span class="t">ED25519</span><span class="s">未指定类型时的默认选项 · OpenSSH 6.5+</span></span></div>
+<div class="item"><span><span class="t">ECDSA, RSA</span><span class="s">适用于老旧主机</span></span></div>
+<hr><div class="item"><span><span class="t">all</span><span class="s">返回所有类型的公钥</span></span></div></div></details>"#;
     let body = format!(
         r#"{header}
 <h1>SSH ID</h1>
-<p class="lead">One address for a person's SSH public keys: every device signed in to Termoso and every security key they add, as plain <code>authorized_keys</code> text.</p>
+<p class="lead">用统一地址获取用户的全部 SSH 公钥：包含每台已登录 Termoso 的设备与已添加的安全密钥，直接输出标准 <code>authorized_keys</code> 文本。</p>
 {command}
-<h2>Next steps</h2>
+<h2>下一步</h2>
 <ol class="steps">
-<li>Ask for the handle. Every Termoso account can publish one from <b>Keychain → SSH ID</b>.</li>
-<li>Replace <b>&lt;handle&gt;</b> in the command and run it on the server as the user who should log in. <code>{b}/&lt;handle&gt;/&lt;type&gt;</code> narrows the list to one key type, <code>{b}/&lt;handle&gt;/all</code> returns every type.</li>
+<li>向用户获取其 SSH ID 标识。每个 Termoso 账号都可在 <b>钥匙串 → SSH ID</b> 中发布。</li>
+<li>将命令中的 <b>&lt;handle&gt;</b> 替换为对应标识并在目标服务器上执行。<code>{b}/&lt;handle&gt;/&lt;type&gt;</code> 可限定单个类型，<code>{b}/&lt;handle&gt;/all</code> 返回全部类型。</li>
 </ol>
-<h2>Questions</h2>
+<h2>常见问题</h2>
 <section class="faq">{faq}</section>
 {footer}"#,
         header = header_html(server_name, home_url),
@@ -553,7 +546,7 @@ pub fn index_page(
     );
     let html = document(
         &format!("SSH ID · {server_name}"),
-        "Publish SSH public keys under a handle with Termoso SSH ID.",
+        "通过 Termoso SSH ID 发布与获取 SSH 公钥。",
         &body,
         &nonce,
     );
@@ -570,16 +563,16 @@ pub fn not_found_page(
     let nonce = nonce();
     let body = format!(
         r#"{header}
-<h1>No such SSH ID</h1>
-<p class="lead">{what}. Handles are 3–32 characters: letters, digits, <code>-</code> and <code>_</code>. Key types are <code>ED25519</code>, <code>ECDSA</code>, <code>RSA</code>, <code>ECDSA-SK</code>, <code>ED25519-SK</code> or <code>all</code>.</p>
+<h1>未找到该 SSH ID</h1>
+<p class="lead">{what}。标识长度为 3–32 个字符（支持字母、数字、<code>-</code> 与 <code>_</code>）；密钥类型支持 <code>ED25519</code>、<code>ECDSA</code>、<code>RSA</code>、<code>ECDSA-SK</code>、<code>ED25519-SK</code> 或 <code>all</code>。</p>
 {footer}"#,
         header = header_html(server_name, home_url),
         what = escape(what),
         footer = footer_html(home_url, server_name, docs_url),
     );
     let html = document(
-        &format!("Not found · SSH ID · {server_name}"),
-        "No such SSH ID.",
+        &format!("未找到 · SSH ID · {server_name}"),
+        "未找到对应的 SSH ID。",
         &body,
         &nonce,
     );

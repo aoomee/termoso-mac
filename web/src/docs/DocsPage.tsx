@@ -4,7 +4,7 @@ import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { Link as RouterLink, useLocation, useParams } from "react-router";
-import { emerald, monoFontFamily } from "@/theme/theme";
+import { accent, monoFontFamily } from "@/theme/theme";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { findPage, hrefOf, pages, type DocPage } from "./manifest";
 import { renderMarkdown, type TocEntry } from "./markdown";
@@ -37,7 +37,7 @@ const markdownSx = {
   "& p, & ul, & ol": { my: 1.5 },
   "& li + li": { mt: 0.5 },
   "& li > p": { my: 0.5 },
-  "& a": { color: "primary.main", textDecorationColor: alpha(emerald.main, 0.4) },
+  "& a": { color: "primary.main", textDecorationColor: alpha(accent.main, 0.4) },
   "& strong": { fontWeight: 600 },
   "& code": {
     fontFamily: monoFontFamily,
@@ -82,7 +82,7 @@ const markdownSx = {
   },
   "& .callout-tip, & .callout-note": {
     "& .callout-title": { color: "primary.main" },
-    borderColor: alpha(emerald.main, 0.35),
+    borderColor: alpha(accent.main, 0.35),
   },
   "& .callout-warning, & .callout-important": {
     "& .callout-title": { color: "warning.main" },
@@ -305,7 +305,7 @@ export function DocsPage() {
               borderRadius: 2,
               display: { xs: "none", sm: "grid" },
               placeItems: "center",
-              bgcolor: alpha(emerald.main, 0.12),
+              bgcolor: alpha(accent.main, 0.12),
               color: "primary.main",
               flexShrink: 0,
               "& svg": { fontSize: 24 },

@@ -864,18 +864,18 @@ async fn notify_disabled(
         state.cfg.web_url().trim_end_matches('/')
     );
     let email = crate::mail::Email::new(
-        "Audit webhook disabled",
-        format!("A webhook in \"{team_name}\" was disabled"),
+        "审计 Webhook 已自动停用",
+        format!("团队“{team_name}”中的某个 Webhook 已被停用"),
     )
     .paragraph(format!(
-        "The audit webhook {shown} failed {failures} deliveries in a row and was switched off by {}. \
-         Events that could not be delivered are kept in the delivery history; new events are not queued for it until it is re-enabled.",
+        "审计 Webhook {shown} 连续投递失败 {failures} 次，已被 {} 自动关闭。\
+         投递失败的事件仍保留在历史记录中；在重新启用前，新事件不会继续排入该 Webhook 队列。",
         state.cfg.server_name
     ))
-    .paragraph(format!("Last error: {}", last_error.chars().take(300).collect::<String>()))
-    .button("Open webhooks", &link)
+    .paragraph(format!("最近一次错误：{}", last_error.chars().take(300).collect::<String>()))
+    .button("管理 Webhook", &link)
     .note(format!(
-        "You receive this because you can manage webhooks in \"{team_name}\". Webhook id: {wid}."
+        "你收到此邮件是因为你有权管理“{team_name}”的 Webhook。Webhook ID：{wid}。"
     ));
     for (to, _) in rows {
         if let Err(e) = mailer.send(&to, &email).await {

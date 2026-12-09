@@ -112,22 +112,22 @@ async fn notify_approvers(state: &AppState, team_id: Uuid, req: &AccessRequest) 
     );
     for (email,) in approvers {
         let msg = crate::mail::Email::new(
-            format!("Access request: {}", req.vault_name),
-            "Someone asks for temporary vault access",
+            format!("访问申请：{}", req.vault_name),
+            "有成员申请临时保险库访问权限",
         )
         .paragraph(format!(
-            "{} requests {} access to the vault “{}” for {} hour(s).",
-            req.user_email, req.role, req.vault_name, req.hours
+            "{} 申请对保险库“{}”的 {} 访问权限，时长 {} 小时。",
+            req.user_email, req.vault_name, req.role, req.hours
         ))
         .row(
-            "Reason",
+            "申请理由",
             if req.reason.is_empty() {
                 "—".to_string()
             } else {
                 req.reason.clone()
             },
         )
-        .button("Review request", &url);
+        .button("审核申请", &url);
         if let Err(e) = mailer.send(&email, &msg).await {
             tracing::warn!(error = %e, "access request email");
         }
@@ -142,31 +142,31 @@ async fn notify_requester(state: &AppState, req: &AccessRequest, approved: bool)
     );
     let mut msg = crate::mail::Email::new(
         format!(
-            "Access {}: {}",
-            if approved { "granted" } else { "denied" },
+            "访问申请{}：{}",
+            if approved { "已批准" } else { "已拒绝" },
             req.vault_name
         ),
         if approved {
-            "Your temporary access was approved"
+            "你的临时访问申请已通过"
         } else {
-            "Your access request was denied"
+            "你的访问申请未通过"
         },
     );
     if approved && let Some(until) = req.expires_at {
         msg = msg.paragraph(format!(
-            "You have {} access to “{}” until {}. Open Termoso: the vault appears once a manager's client has shared the key with you.",
-            req.role,
+            "你已获得“{}”的 {} 访问权限，有效期至 {}。请打开 Termoso，待管理员客户端为你加密分享密钥后该保险库即会显示。",
             req.vault_name,
+            req.role,
             until.format("%Y-%m-%d %H:%M UTC")
         ));
     } else {
-        msg = msg.paragraph(format!("Request for “{}” was declined.", req.vault_name));
+        msg = msg.paragraph(format!("你对“{}”的访问申请已被拒绝。", req.vault_name));
     }
     if let Some(n) = &req.decision_note {
-        msg = msg.row("Note", n.clone());
+        msg = msg.row("备注", n.clone());
     }
     if let Err(e) = mailer
-        .send(&req.user_email, &msg.button("Open Termoso", &url))
+        .send(&req.user_email, &msg.button("打开 Termoso", &url))
         .await
     {
         tracing::warn!(error = %e, "access decision email");

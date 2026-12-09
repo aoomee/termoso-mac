@@ -52,8 +52,8 @@ import { formatDateTime, formatRelative } from "@/components/format";
 import { generateKeyPair, loadCrypto } from "@/crypto";
 import { bridgeEligible, sealVaultKeysFor } from "@/vaults/keys";
 
-const DOCS_URL = "https://github.com/termoso/termoso/blob/main/docs/API_BRIDGE.md";
-const IMAGE = "ghcr.io/termoso/termoso-bridge:latest";
+const DOCS_URL = "https://github.com/aoomee/termoso-mac/blob/main/docs/API_BRIDGE.md";
+const IMAGE = "ghcr.io/aoomee/termoso-bridge:latest";
 const MAX_NAME = 100;
 
 function credentialsFileName(bridge: Bridge): string {
