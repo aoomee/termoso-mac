@@ -133,17 +133,19 @@ export function AppMenuButton() {
         onClick={(e) => setAnchor(e.currentTarget)}
         sx={{
           all: "unset",
-          display: "flex",
+          display: "inline-flex",
           alignItems: "center",
-          px: 0.75,
-          borderRadius: 1.5,
+          justifyContent: "center",
+          width: 28,
+          height: 28,
+          borderRadius: "9px",
           cursor: "pointer",
           "& svg": { pointerEvents: "none" },
           "&:hover, &[aria-expanded='true']": { bgcolor: "action.hover" },
         }}
         aria-expanded={anchor ? "true" : "false"}
       >
-        <LogoMark size={22} />
+        <LogoMark size={20} />
       </Box>
       <ActionMenu anchor={anchor} onClose={() => setAnchor(null)} items={items} />
     </>

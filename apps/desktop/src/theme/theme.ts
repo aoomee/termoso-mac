@@ -60,6 +60,9 @@ const fontFamily = [
   "Inter",
   "system-ui",
   "-apple-system",
+  "'PingFang SC'",
+  "'Hiragino Sans GB'",
+  "'Microsoft YaHei'",
   "'Segoe UI'",
   "Roboto",
   "sans-serif",
@@ -83,7 +86,7 @@ export const sizes = {
   tileSmall: 32,
   sidebar: 216,
   panel: 360,
-  topbar: 44,
+  topbar: 46,
 } as const;
 
 export const theme = createTheme({
@@ -218,7 +221,7 @@ export const theme = createTheme({
       defaultProps: { disableElevation: true, size: "small" },
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 6,
+          borderRadius: 10,
           minHeight: sizes.control,
           paddingInline: 12,
           gap: 6,
@@ -262,7 +265,7 @@ export const theme = createTheme({
       defaultProps: { size: "small" },
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 6,
+          borderRadius: 10,
           color: t.vars.palette.text.secondary,
           "&:hover": {
             backgroundColor: t.vars.palette.action.hover,
@@ -282,8 +285,8 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           backgroundColor: t.vars.palette.surface.highest,
-          borderRadius: 6,
-          padding: 2,
+          borderRadius: 10,
+          padding: 3,
           gap: 2,
         }),
       },
@@ -293,7 +296,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           border: 0,
-          borderRadius: "5px !important",
+          borderRadius: "8px !important",
           minHeight: sizes.control - 4,
           padding: "0 10px",
           color: t.vars.palette.text.secondary,
@@ -321,7 +324,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           backgroundColor: t.vars.palette.surface.high,
-          borderRadius: 8,
+          borderRadius: 16,
         }),
       },
     },
@@ -340,7 +343,7 @@ export const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 8,
+          borderRadius: 12,
           backgroundColor: "transparent",
           fontSize: "0.875rem",
           "& .MuiOutlinedInput-notchedOutline": {
@@ -368,19 +371,19 @@ export const theme = createTheme({
       styleOverrides: {
         paper: ({ theme: t }) => ({
           backgroundColor: t.vars.palette.surface.high,
-          borderRadius: 8,
+          borderRadius: 14,
           border: `1px solid ${t.vars.palette.border.light}`,
           boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
           marginTop: 4,
           minWidth: 180,
         }),
-        list: { padding: 4 },
+        list: { padding: 6 },
       },
     },
     MuiMenuItem: {
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 6,
+          borderRadius: 10,
           minHeight: 34,
           fontSize: "0.875rem",
           paddingInline: 10,
@@ -397,7 +400,7 @@ export const theme = createTheme({
       styleOverrides: {
         paper: ({ theme: t }) => ({
           backgroundColor: t.vars.palette.surface.high,
-          borderRadius: 8,
+          borderRadius: 14,
           border: `1px solid ${t.vars.palette.border.light}`,
           boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
         }),
@@ -407,18 +410,19 @@ export const theme = createTheme({
       styleOverrides: {
         paper: ({ theme: t }) => ({
           backgroundColor: t.vars.palette.surface.high,
+          borderRadius: 14,
           border: `1px solid ${t.vars.palette.border.light}`,
           boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
         }),
-        option: { borderRadius: 6, minHeight: 34, fontSize: "0.875rem" },
-        listbox: { padding: 4 },
+        option: { borderRadius: 10, minHeight: 34, fontSize: "0.875rem" },
+        listbox: { padding: 6 },
       },
     },
     MuiChip: {
       styleOverrides: {
         root: ({ theme: t }) => ({
           fontWeight: 500,
-          borderRadius: 6,
+          borderRadius: 999,
           backgroundColor: t.vars.palette.surface.highest,
           "&.MuiChip-filled.MuiChip-colorPrimary, &.MuiChip-filled.MuiChip-colorSuccess": {
             backgroundColor: alpha(emerald.main, 0.18),
@@ -453,7 +457,7 @@ export const theme = createTheme({
     MuiListItemButton: {
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 6,
+          borderRadius: 10,
           paddingBlock: 6,
           "&.Mui-selected": {
             backgroundColor: t.vars.palette.surface.highest,
@@ -473,7 +477,7 @@ export const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: ({ theme: t }) => ({
-          borderRadius: 12,
+          borderRadius: 18,
           backgroundColor: t.vars.palette.surface.base,
           border: `1px solid ${t.vars.palette.border.light}`,
         }),
@@ -495,7 +499,7 @@ export const theme = createTheme({
           color: t.vars.palette.text.primary,
           fontSize: "0.75rem",
           fontWeight: 500,
-          borderRadius: 6,
+          borderRadius: 10,
           border: `1px solid ${t.vars.palette.border.light}`,
           padding: "5px 8px",
         }),
@@ -526,7 +530,7 @@ export const theme = createTheme({
     },
     MuiAlert: {
       styleOverrides: {
-        root: { borderRadius: 8, fontSize: "0.8125rem", alignItems: "center" },
+        root: { borderRadius: 12, fontSize: "0.8125rem", alignItems: "center" },
         standard: ({ theme: t }) => ({
           color: t.vars.palette.text.primary,
           "&.MuiAlert-colorInfo": { backgroundColor: alpha(sky.main, 0.12) },
@@ -563,7 +567,7 @@ export const theme = createTheme({
     MuiTabs: {
       styleOverrides: {
         root: { minHeight: 36 },
-        indicator: { height: 2, borderRadius: 1 },
+        indicator: { height: 2, borderRadius: 999 },
       },
     },
     MuiTab: {
@@ -586,7 +590,7 @@ export const theme = createTheme({
     MuiLinearProgress: {
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 2,
+          borderRadius: 999,
           backgroundColor: t.vars.palette.surface.highest,
         }),
       },

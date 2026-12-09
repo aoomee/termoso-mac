@@ -52,7 +52,7 @@ textarea,
 }
 ::-webkit-scrollbar-thumb {
   background: var(--mui-palette-divider);
-  border-radius: 8px;
+  border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }

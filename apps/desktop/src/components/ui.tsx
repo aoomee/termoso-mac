@@ -579,6 +579,8 @@ export function SplitButton({
         disabled={disabled}
         disableElevation
         sx={{
+          borderRadius: "10px",
+          overflow: "hidden",
           "& .MuiButtonGroup-grouped": { minWidth: 0 },
           "& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton": {
             borderRight: "1px solid rgba(0,0,0,0.25)",
@@ -873,17 +875,23 @@ export function SidePanel({
         display: "flex",
         flexDirection: "column",
         bgcolor: "surface.base",
-        borderLeft: 1,
+        border: 1,
         borderColor: "border.light",
+        borderRadius: "14px",
+        overflow: "hidden",
+        my: 1,
+        mr: 1,
         minHeight: 0,
         ...(narrow && {
           position: "absolute",
-          top: 0,
-          right: 0,
-          bottom: 0,
+          top: 8,
+          right: 8,
+          bottom: 8,
+          my: 0,
+          mr: 0,
           zIndex: 3,
           maxWidth: "calc(100% - 48px)",
-          boxShadow: 8,
+          boxShadow: "0 8px 24px rgba(0,0,0,0.28)",
         }),
       }}
     >

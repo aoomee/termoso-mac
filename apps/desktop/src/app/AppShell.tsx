@@ -157,7 +157,7 @@ function UnlockedShell() {
       }}
     >
       <TopBar />
-      <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex", px: 1, pb: 1, gap: 1 }}>
         {(home || sftp) && <Sidebar />}
         <Box
           sx={{
@@ -166,6 +166,10 @@ function UnlockedShell() {
             display: "flex",
             flexDirection: "column",
             bgcolor: "surface.base",
+            borderRadius: "16px",
+            border: 1,
+            borderColor: "border.light",
+            overflow: "hidden",
             position: "relative",
           }}
         >

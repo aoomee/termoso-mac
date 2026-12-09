@@ -108,12 +108,12 @@ export function TopBar() {
         display: "flex",
         alignItems: "center",
         alignSelf: "center",
-        height: 30,
-        px: 1.25,
+        height: 28,
+        px: 1.125,
         mx: 0.25,
         maxWidth: 220,
         flexShrink: 0,
-        borderRadius: 1.5,
+        borderRadius: "9px",
         border: "1.5px dashed var(--mui-palette-primary-main)",
         bgcolor: (t) => alpha(t.palette.primary.main, 0.14),
         color: "text.primary",
@@ -137,18 +137,18 @@ export function TopBar() {
       data-tauri-drag-region
       sx={{
         display: "flex",
-        alignItems: "stretch",
+        alignItems: "center",
         height: sizes.topbar,
         flexShrink: 0,
         bgcolor: "surface.lowest",
-        borderBottom: 1,
-        borderColor: "border.light",
-        pl: IS_MAC ? `${MAC_TRAFFIC_LIGHTS_WIDTH}px` : 1,
+        pl: IS_MAC ? `${MAC_TRAFFIC_LIGHTS_WIDTH}px` : 1.25,
+        pr: IS_MAC ? 1.5 : 1,
         userSelect: "none",
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", pr: 0.5 }}>
+      <Box sx={{ display: "flex", alignItems: "center" }}>
         <AppMenuButton />
+        <Divider orientation="vertical" sx={{ height: 16, alignSelf: "center", mx: 0.75 }} />
       </Box>
       <TopTab
         active={activeTabId === HOME_TAB}
@@ -170,7 +170,7 @@ export function TopBar() {
                   e.stopPropagation();
                   setVaultMenu(e.currentTarget);
                 }}
-                sx={{ width: 22, height: 22, mr: -0.5, color: "inherit" }}
+                sx={{ width: 22, height: 22, borderRadius: "6px", mr: -0.5, color: "inherit" }}
               >
                 <ExpandMoreRoundedIcon
                   sx={{
@@ -191,7 +191,7 @@ export function TopBar() {
         icon={<FolderCopyRoundedIcon sx={{ fontSize: 16 }} />}
         label={sftpCount > 0 ? tr("SFTP ({sftpCount})", { sftpCount }) : "SFTP"}
       />
-      {tabs.length > 0 && <Divider orientation="vertical" flexItem sx={{ my: 1.25, mx: 0.5 }} />}
+      {tabs.length > 0 && <Divider orientation="vertical" sx={{ height: 16, alignSelf: "center", mx: 0.5 }} />}
       <Box
         data-tauri-drag-region
         // A pane dragged out of a split and dropped on free space becomes its own tab.
@@ -219,7 +219,7 @@ export function TopBar() {
           flex: 1,
           minWidth: 0,
           display: "flex",
-          alignItems: "stretch",
+          alignItems: "center",
           overflowX: "auto",
           "&::-webkit-scrollbar": { height: 0 },
         }}
@@ -259,8 +259,8 @@ export function TopBar() {
           ref={mountNewWorkspaceDrop}
           sx={{
             alignSelf: "center",
-            mx: 0.5,
-            borderRadius: "50%",
+            mx: 0.375,
+            borderRadius: "9px",
             boxShadow: newWorkspaceOver
               ? "inset 0 0 0 1.5px var(--mui-palette-primary-main)"
               : "none",
@@ -270,7 +270,7 @@ export function TopBar() {
           <Tooltip title={tr("New tab")}>
             <IconButton
               onClick={goToNewTab}
-              sx={{ width: 28, height: 28 }}
+              sx={{ width: 28, height: 28, borderRadius: "9px" }}
               aria-label={tr("New tab")}
             >
               <AddRoundedIcon fontSize="small" />
@@ -279,8 +279,8 @@ export function TopBar() {
         </Box>
       </Box>
       {active && <PaneTools tab={active} />}
-      <Box sx={{ display: "flex", alignItems: "center", pl: 0.5, pr: 1 }}>
-        {active && <Divider orientation="vertical" flexItem sx={{ my: 1.25, mr: 1 }} />}
+      <Box sx={{ display: "flex", alignItems: "center", pl: 0.75 }}>
+        {active && <Divider orientation="vertical" sx={{ height: 16, alignSelf: "center", mr: 0.75 }} />}
         <TeamBlock />
       </Box>
       {!IS_MAC && <WindowControls />}
@@ -301,9 +301,9 @@ function PaneTools({ tab }: { tab: TerminalTab }) {
               all: "unset",
               cursor: "pointer",
               px: 0.75,
-              height: 20,
+              height: 24,
               mr: 0.5,
-              borderRadius: 1,
+              borderRadius: "7px",
               fontSize: 11,
               fontWeight: 600,
               color: "text.secondary",
@@ -320,7 +320,12 @@ function PaneTools({ tab }: { tab: TerminalTab }) {
       >
         <IconButton
           onClick={() => toggleSidePanel()}
-          sx={sidePanel ? { color: "text.primary", bgcolor: "action.selected" } : undefined}
+          sx={{
+            width: 28,
+            height: 28,
+            borderRadius: "9px",
+            ...(sidePanel ? { color: "text.primary", bgcolor: "action.selected" } : undefined),
+          }}
         >
           <ViewSidebarRoundedIcon fontSize="small" />
         </IconButton>
@@ -741,19 +746,20 @@ function TopTab({
           display: "flex",
           alignItems: "center",
           alignSelf: "center",
-          gap: 0.75,
-          height: 30,
-          pl: 1.25,
-          pr: onClose ? 0.5 : 1.25,
+          gap: 0.625,
+          height: 28,
+          pl: 1.125,
+          pr: onClose ? 0.5 : 1.125,
           mx: 0.25,
           // Chrome-style: every tab shrinks evenly as more open, the label
           // truncates, and the close button always stays inside the tab.
           flex: fluid ? "0 1 220px" : "0 0 auto",
           minWidth: fluid ? (active ? 84 : 52) : 0,
           maxWidth: 220,
-          borderRadius: 1.5,
+          borderRadius: "9px",
           cursor: "default",
           opacity: faded ? 0.4 : 1,
+          transition: "background-color 120ms, color 120ms, box-shadow 120ms",
           boxShadow:
             dropSide === "before"
               ? "-2px 0 0 0 var(--mui-palette-primary-main)"
@@ -761,12 +767,14 @@ function TopTab({
                 ? "2px 0 0 0 var(--mui-palette-primary-main)"
                 : dropSide === "into"
                   ? "inset 0 0 0 1.5px var(--mui-palette-primary-main)"
-                  : "none",
+                  : active
+                    ? "0 1px 2px rgba(0,0,0,0.06), inset 0 0 0 1px var(--mui-palette-border-light)"
+                    : "none",
           bgcolor:
-            dropSide === "into" ? "action.selected" : active ? "surface.highest" : "transparent",
+            dropSide === "into" ? "action.selected" : active ? "surface.high" : "transparent",
           color: active ? "text.primary" : "text.secondary",
           "&:hover": {
-            bgcolor: active ? "surface.highest" : "action.hover",
+            bgcolor: active ? "surface.high" : "action.hover",
             color: "text.primary",
           },
           "&:hover .tab-close": { opacity: 1 },
@@ -791,7 +799,14 @@ function TopTab({
               e.stopPropagation();
               onClose();
             }}
-            sx={{ opacity: active ? 0.7 : 0, width: 20, height: 20, ml: 0.25, flexShrink: 0 }}
+            sx={{
+              opacity: active ? 0.7 : 0,
+              width: 18,
+              height: 18,
+              borderRadius: "6px",
+              ml: 0.25,
+              flexShrink: 0,
+            }}
             aria-label={tr("Close {label}", { label })}
           >
             <CloseRoundedIcon sx={{ fontSize: 14 }} />

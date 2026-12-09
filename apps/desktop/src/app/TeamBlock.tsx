@@ -24,6 +24,7 @@ import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import ManageAccountsRoundedIcon from "@mui/icons-material/ManageAccountsRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
+import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { keys, useAccount, useTeamInvites, useTeamMembers, useTeams } from "@/ipc/hooks";
 import { useActiveVault } from "./vault";
@@ -38,7 +39,7 @@ import {
 } from "@/ipc/types";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useSnackbar } from "@/components/Snackbar";
-import { AVATAR as BLOCK, PersonAvatar, initialsOf } from "@/team/PersonAvatar";
+import { PersonAvatar, initialsOf } from "@/team/PersonAvatar";
 import { teamRoleLabel, can } from "@/team/roles";
 import { goToSettings, goToSettingsWith } from "./navigation";
 import { tr, trn } from "@/i18n";
@@ -52,8 +53,22 @@ const serverBase = (url: string) => url.replace(/\/+$/, "");
  */
 export function TeamBlock() {
   return (
-    <Box sx={{ display: "flex", alignItems: "center" }}>
+    <Box
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        height: 28,
+        p: "2px",
+        gap: "2px",
+        borderRadius: "9px",
+        bgcolor: "surface.high",
+        border: 1,
+        borderColor: "border.light",
+        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+      }}
+    >
       <AccountAvatar />
+      <Box sx={{ width: "1px", height: 14, bgcolor: "border.light", mx: "1px", flexShrink: 0 }} />
       <TeamButton />
     </Box>
   );
@@ -96,21 +111,21 @@ function SyncBadge({ a }: { a: AccountStatus }) {
     <Box
       sx={{
         position: "absolute",
-        right: -4,
-        bottom: -4,
-        width: 14,
-        height: 14,
+        right: -3,
+        bottom: -3,
+        width: 12,
+        height: 12,
         borderRadius: "50%",
         display: "grid",
         placeItems: "center",
         bgcolor: "surface.base",
         color: s === "error" ? "error.main" : "text.secondary",
         boxShadow: "0 0 0 1.5px var(--mui-palette-surface-base)",
-        "& svg": { fontSize: 11 },
+        "& svg": { fontSize: 10 },
       }}
     >
       {s === "syncing" ? (
-        <CircularProgress size={9} thickness={6} />
+        <CircularProgress size={8} thickness={6} />
       ) : s === "error" ? (
         <ErrorOutlineRoundedIcon />
       ) : (
@@ -156,19 +171,27 @@ function AccountAvatar() {
           aria-label={tr("Account")}
           sx={{
             position: "relative",
-            zIndex: 10,
+            width: 22,
+            height: 22,
             borderRadius: "7px",
-            boxShadow: `0 0 0 2px var(--mui-palette-${data?.sync.state === "error" ? "error" : "primary"}-main)`,
-            transition: "box-shadow 120ms",
-            "&:hover": { boxShadow: "0 0 0 2px var(--mui-palette-primary-light)" },
+            display: "grid",
+            placeItems: "center",
+            color: "text.secondary",
+            transition: "background-color 120ms, color 120ms",
+            "&:hover": { bgcolor: "action.hover", color: "text.primary" },
           }}
         >
-          <PersonAvatar
-            kind={account ? "account" : "guest"}
-            label={account ? initialsOf(account.displayName, account.email) : ""}
-            userId={account?.userId}
-            avatar={account?.avatar}
-          />
+          {account ? (
+            <PersonAvatar
+              size={22}
+              kind="account"
+              label={initialsOf(account.displayName, account.email)}
+              userId={account.userId}
+              avatar={account.avatar}
+            />
+          ) : (
+            <PersonOutlineRoundedIcon sx={{ fontSize: 16 }} />
+          )}
           {account && data && <SyncBadge a={data} />}
         </ButtonBase>
       </Tooltip>
@@ -334,52 +357,46 @@ function TeamButton() {
           onClick={(e) => setAnchor(e.currentTarget)}
           aria-label={tr("Team")}
           sx={{
-            display: "flex",
+            display: "inline-flex",
             alignItems: "center",
-            height: BLOCK,
-            borderRadius: "0 7px 7px 0",
-            "&:hover .team-plus": { bgcolor: "border.strong" },
+            justifyContent: "center",
+            height: 22,
+            minWidth: 22,
+            px: stack.length > 0 ? 0.5 : 0,
+            gap: 0.375,
+            borderRadius: "7px",
+            color: "text.secondary",
+            transition: "background-color 120ms, color 120ms",
+            "&:hover": { bgcolor: "action.hover", color: "text.primary" },
           }}
         >
-          {stack.map((p, i) => (
-            <Box
-              key={p.key}
-              sx={{
-                ml: -1,
-                position: "relative",
-                zIndex: stack.length - i,
-                borderRadius: "7px",
-                boxShadow: "0 0 0 2px var(--mui-palette-surface-base)",
-                opacity: p.invite ? 0.85 : 1,
-              }}
-            >
-              <PersonAvatar
-                size={BLOCK}
-                seed={p.email}
-                kind={p.invite ? "invite" : "account"}
-                label={initialsOf(p.name, p.email)}
-                userId={p.userId}
-                avatar={p.avatar}
-              />
+          {stack.length > 0 && (
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              {stack.map((p, i) => (
+                <Box
+                  key={p.key}
+                  sx={{
+                    ml: i === 0 ? 0 : -0.5,
+                    position: "relative",
+                    zIndex: stack.length - i,
+                    borderRadius: "6px",
+                    boxShadow: "0 0 0 1.5px var(--mui-palette-surface-high)",
+                    opacity: p.invite ? 0.85 : 1,
+                  }}
+                >
+                  <PersonAvatar
+                    size={18}
+                    seed={p.email}
+                    kind={p.invite ? "invite" : "account"}
+                    label={initialsOf(p.name, p.email)}
+                    userId={p.userId}
+                    avatar={p.avatar}
+                  />
+                </Box>
+              ))}
             </Box>
-          ))}
-          <Box
-            className="team-plus"
-            sx={{
-              width: BLOCK + 8,
-              height: BLOCK,
-              ml: -1,
-              pl: 1,
-              display: "grid",
-              placeItems: "center",
-              borderRadius: "0 7px 7px 0",
-              bgcolor: "surface.highest",
-              color: "text.primary",
-              transition: "background-color 120ms",
-            }}
-          >
-            <AddRoundedIcon sx={{ fontSize: 20 }} />
-          </Box>
+          )}
+          <AddRoundedIcon sx={{ fontSize: 16 }} />
         </ButtonBase>
       </Tooltip>
       <Popover

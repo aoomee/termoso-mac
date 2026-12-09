@@ -10,3 +10,4 @@ node_modules
 /web/src/crypto/pkg
 /apps/desktop/dist
 /apps/desktop/src-tauri/gen/schemas
+/dist-mac

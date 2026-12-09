@@ -264,6 +264,7 @@ function General({ s, update }: SectionProps) {
               <MenuItem value="system">{tr("Follow system")}</MenuItem>
               <MenuItem value="en">{LOCALE_NAMES.en}</MenuItem>
               <MenuItem value="ru">{LOCALE_NAMES.ru}</MenuItem>
+              <MenuItem value="zh">{LOCALE_NAMES.zh}</MenuItem>
             </TextField>
           }
         />
@@ -1009,7 +1010,7 @@ export function SettingsDialog() {
             flexDirection: "column",
             bgcolor: "surface.base",
             backgroundImage: "none",
-            borderRadius: 3,
+            borderRadius: "18px",
             overflow: "hidden",
           },
         },

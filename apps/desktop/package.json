@@ -16,7 +16,8 @@
     "test": "vitest run",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{ts,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.{ts,json}\"",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:mac": "tauri build --config src-tauri/tauri.no-updater.conf.json --bundles app,dmg --target aarch64-apple-darwin"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",

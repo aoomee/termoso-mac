@@ -68,11 +68,9 @@ export function Sidebar() {
         display: "flex",
         flexDirection: "column",
         bgcolor: "surface.lowest",
-        borderRight: 1,
-        borderColor: "border.light",
       }}
     >
-      <List disablePadding sx={{ flex: 1, overflowY: "auto", px: 1, pt: 1 }}>
+      <List disablePadding sx={{ flex: 1, overflowY: "auto", px: 0.5, pt: 0.5 }}>
         {items.map((item) => (
           <NavItem
             key={item.id}
@@ -88,7 +86,7 @@ export function Sidebar() {
           />
         ))}
       </List>
-      <Box sx={{ px: 1, pb: 1 }}>
+      <Box sx={{ px: 0.5, pb: 0.5 }}>
         <NavItem
           item={{
             id: "settings",

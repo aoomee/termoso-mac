@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { activeLocale, setLanguage, tr, trn, trx } from "./index";
 import { ru } from "./ru";
+import { zh } from "./zh";
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -87,6 +88,71 @@ describe("ru table", () => {
   });
 });
 
+describe("zh table", () => {
+  it("keeps every placeholder of the English source", () => {
+    for (const [en, value] of Object.entries(zh)) {
+      expect(placeholders(value), en).toEqual(placeholders(en));
+    }
+  });
+
+  it("uses single-form translations without plural pipes", () => {
+    for (const [en, value] of Object.entries(zh)) {
+      if (!en.includes("|")) {
+        expect(value, en).not.toContain("|");
+      }
+    }
+  });
+
+  const sameInChinese = new Set([
+    "{vault} · {role}",
+    "Aa",
+    "Access Key ID",
+    "Arm",
+    "Big5",
+    "config.yaml…",
+    "CSV",
+    "Datadog Logs",
+    "Elasticsearch / OpenSearch",
+    "example.com, corp.example.com",
+    "ID {keyId}",
+    "IPv4",
+    "IPv6",
+    "Lightsail",
+    "member., vault.deleted, policy.updated",
+    "Mosh",
+    "OpenSSH 5.7+",
+    "PIN",
+    "ProxyCommand",
+    "Regex",
+    "S3",
+    "SFTP",
+    "SFTP ({sftpCount})",
+    "Shell",
+    "Shift_JIS",
+    "Splunk HEC",
+    "SSH CA",
+    "SSH ID",
+    "SSH ID - @{handle}",
+    "SSO",
+    "Tabby config.yaml",
+    "Telnet",
+    "Termius / CSV",
+    "Termoso",
+    "Termoso Cloud",
+    "URL (https://…)",
+    "WebDAV",
+    "WinSCP.ini…",
+    "ZOC Terminal",
+  ]);
+
+  it("has no identity entries", () => {
+    for (const [en, value] of Object.entries(zh)) {
+      if (sameInChinese.has(en)) continue;
+      expect(value, en).not.toBe(en);
+    }
+  });
+});
+
 describe("tr / trn / trx", () => {
   it("falls back to English and interpolates", () => {
     setLanguage("en");
@@ -109,6 +175,16 @@ describe("tr / trn / trx", () => {
     expect(few).toBe("3 хоста");
     expect(many).toBe("11 хостов");
     expect(twentyOne).toBe("21 хост");
+    expect(trn(5, "{count} widget", "{count} widgets")).toBe("5 widgets");
+    setLanguage("en");
+  });
+
+  it("uses Simplified Chinese strings and single plural form", () => {
+    setLanguage("zh");
+    expect(activeLocale()).toBe("zh");
+    expect(tr("Saved to {path}", { path: "/tmp/x" })).toBe("已保存至 /tmp/x");
+    expect(trn(1, "{count} host", "{count} hosts")).toBe("1 台主机");
+    expect(trn(5, "{count} host", "{count} hosts")).toBe("5 台主机");
     expect(trn(5, "{count} widget", "{count} widgets")).toBe("5 widgets");
     setLanguage("en");
   });

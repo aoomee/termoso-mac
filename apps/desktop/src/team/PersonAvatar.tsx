@@ -114,7 +114,7 @@ export function PersonAvatar({
       sx={{
         width: size,
         height: size,
-        borderRadius: size >= AVATAR ? "7px" : "6px",
+        borderRadius: size >= AVATAR ? "9px" : "7px",
         display: "grid",
         placeItems: "center",
         overflow: "hidden",

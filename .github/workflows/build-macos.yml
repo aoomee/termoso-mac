@@ -1,0 +1,60 @@
+name: Build macOS (Apple Silicon)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  macos-arm64:
+    name: macOS Apple Silicon (app, dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: macos-arm64
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Install desktop dependencies
+        working-directory: apps/desktop
+        run: npm ci --no-audit --no-fund
+
+      - name: Run desktop checks
+        working-directory: apps/desktop
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Build macOS Apple Silicon (.app & .dmg)
+        working-directory: apps/desktop
+        run: npm run build:mac
+
+      - name: Archive .app bundle
+        run: tar -czf target/aarch64-apple-darwin/release/bundle/Termoso_aarch64.app.tar.gz -C target/aarch64-apple-darwin/release/bundle/macos Termoso.app
+
+      - name: Upload macOS installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: termoso-macos-aarch64
+          path: |
+            target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+            target/aarch64-apple-darwin/release/bundle/Termoso_aarch64.app.tar.gz
+          if-no-files-found: error
