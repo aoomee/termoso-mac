@@ -5,4 +5,4 @@ export const IS_MAC: boolean =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 
 /** Width the native traffic lights occupy at the top-left on macOS. */
-export const MAC_TRAFFIC_LIGHTS_WIDTH = 86;
+export const MAC_TRAFFIC_LIGHTS_WIDTH = 92;

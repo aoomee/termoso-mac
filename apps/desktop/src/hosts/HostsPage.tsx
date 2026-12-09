@@ -25,7 +25,6 @@ import {
   TextField,
   ToggleButton,
   ToggleButtonGroup,
-  Stack,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -237,7 +236,17 @@ function SearchBox({
         if (e.key === "Escape") push("");
         if (e.key === "ArrowDown" && focusFirstHostItem()) e.preventDefault();
       }}
-      sx={{ flex: 1 }}
+      sx={{
+        flex: 1,
+        "& .MuiOutlinedInput-root": {
+          bgcolor: "transparent",
+          borderRadius: 0,
+          boxShadow: "none !important",
+          "&.Mui-focused": { bgcolor: "transparent" },
+        },
+        "& .MuiOutlinedInput-notchedOutline": { border: "none" },
+        "& .MuiOutlinedInput-input": { py: 0.75 },
+      }}
       slotProps={{
         input: {
           startAdornment: (
@@ -944,45 +953,66 @@ export function HostsPage() {
   return (
     <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
       <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-        <Stack direction="row" spacing={1} sx={{ px: 2, pt: 1.5, pb: 1, alignItems: "center" }}>
-          <SearchBox
-            placeholder={
-              groupId
-                ? tr("Search this group, or type user@host:port and press Enter to connect")
-                : tr(
-                    "Search hosts, or type user@host:port / ssh:// / telnet:// and press Enter to connect",
-                  )
-            }
-            value={search}
-            onChange={updateSearch}
-            onEnter={onSearchEnter}
-          />
-          <Tooltip
-            title={
-              liveLink
-                ? tr("Join this multiplayer session")
-                : quickTarget
-                  ? tr("Connect to {quickLabel}", { quickLabel: quickLabel(quickTarget) })
-                  : visibleHosts.length === 1 && search.trim() && visibleHosts[0]
-                    ? tr("Connect to {label}", { label: visibleHosts[0].label })
-                    : ""
-            }
+        <Box sx={{ px: 2.5, pt: 1.75, pb: 0.75 }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              height: 44,
+              pl: 0.75,
+              pr: 0.75,
+              gap: 0.75,
+              borderRadius: "999px",
+              bgcolor: "surface.high",
+              border: 1,
+              borderColor: "border.light",
+              transition: "background-color 140ms, border-color 140ms, box-shadow 140ms",
+              "&:focus-within": {
+                bgcolor: "surface.base",
+                borderColor: "primary.main",
+                boxShadow: "0 0 0 3px var(--mui-palette-action-focus)",
+              },
+            }}
           >
-            <span>
-              <Button
-                variant="contained"
-                startIcon={<PlayArrowRoundedIcon />}
-                disabled={
-                  !quickTarget && !liveLink && !(visibleHosts.length === 1 && search.trim())
-                }
-                onClick={onSearchEnter}
-                sx={{ flexShrink: 0, height: 36 }}
-              >
-                {tr("Connect")}
-              </Button>
-            </span>
-          </Tooltip>
-        </Stack>
+            <SearchBox
+              placeholder={
+                groupId
+                  ? tr("Search this group, or type user@host:port and press Enter to connect")
+                  : tr(
+                      "Search hosts, or type user@host:port / ssh:// / telnet:// and press Enter to connect",
+                    )
+              }
+              value={search}
+              onChange={updateSearch}
+              onEnter={onSearchEnter}
+            />
+            <Tooltip
+              title={
+                liveLink
+                  ? tr("Join this multiplayer session")
+                  : quickTarget
+                    ? tr("Connect to {quickLabel}", { quickLabel: quickLabel(quickTarget) })
+                    : visibleHosts.length === 1 && search.trim() && visibleHosts[0]
+                      ? tr("Connect to {label}", { label: visibleHosts[0].label })
+                      : ""
+              }
+            >
+              <span>
+                <Button
+                  variant="contained"
+                  startIcon={<PlayArrowRoundedIcon />}
+                  disabled={
+                    !quickTarget && !liveLink && !(visibleHosts.length === 1 && search.trim())
+                  }
+                  onClick={onSearchEnter}
+                  sx={{ flexShrink: 0, height: 32, px: 2, borderRadius: "999px" }}
+                >
+                  {tr("Connect")}
+                </Button>
+              </span>
+            </Tooltip>
+          </Box>
+        </Box>
 
         <Toolbar
           trailing={
@@ -1084,7 +1114,14 @@ export function HostsPage() {
           {readOnly && <ViewOnlyChip sx={{ ml: 1 }} />}
         </Toolbar>
 
-        <Box sx={{ px: 3, pt: 1.5, pb: 1 }}>
+        {(knownSuggestions.length > 0 ||
+          selecting ||
+          filtering ||
+          groupId !== null ||
+          tagFilter.length > 0 ||
+          childGroups.length > 0 ||
+          visibleHosts.length > 0) && (
+          <Box sx={{ px: 3, pt: 1.5, pb: 1 }}>
           {knownSuggestions.length > 0 && (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 1, flexWrap: "wrap" }}>
               <Typography variant="caption" color="text.secondary">
@@ -1325,9 +1362,20 @@ export function HostsPage() {
               )}
             </Box>
           )}
-        </Box>
+          </Box>
+        )}
 
-        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, pb: 3 }}>
+        <Box
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            px: 3,
+            pb: 3,
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
           {!filtering && groupId === null && <TeamSteps />}
           {loading ? (
             <Loading />
@@ -1365,8 +1413,10 @@ export function HostsPage() {
                 filtering ? undefined : (
                   <Button
                     variant="contained"
+                    size="medium"
                     startIcon={<AddRoundedIcon />}
                     onClick={() => setPanel({ mode: "new", groupId })}
+                    sx={{ px: 3 }}
                   >
                     {tr("New host")}
                   </Button>

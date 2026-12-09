@@ -157,7 +157,7 @@ function UnlockedShell() {
       }}
     >
       <TopBar />
-      <Box sx={{ flex: 1, minHeight: 0, display: "flex", px: 1, pb: 1, gap: 1 }}>
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex", px: 1.25, pb: 1.25, gap: 1.25 }}>
         {(home || sftp) && <Sidebar />}
         <Box
           sx={{
@@ -166,9 +166,9 @@ function UnlockedShell() {
             display: "flex",
             flexDirection: "column",
             bgcolor: "surface.base",
-            borderRadius: "16px",
-            border: 1,
-            borderColor: "border.light",
+            borderRadius: "20px",
+            boxShadow:
+              "0 2px 16px rgba(15, 23, 42, 0.05), 0 0 0 1px var(--mui-palette-border-light)",
             overflow: "hidden",
             position: "relative",
           }}

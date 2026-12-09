@@ -86,7 +86,7 @@ export function Sidebar() {
           />
         ))}
       </List>
-      <Box sx={{ px: 0.5, pb: 0.5 }}>
+      <Box sx={{ px: 0.5, pb: 0.5, pt: 1, mt: 0.5, borderTop: 1, borderColor: "border.light" }}>
         <NavItem
           item={{
             id: "settings",
@@ -132,8 +132,26 @@ function NavItem({
   onClick: () => void;
 }) {
   return (
-    <ListItemButton selected={selected} onClick={onClick} sx={{ my: 0.25, minHeight: 34 }}>
-      <ListItemIcon sx={{ color: selected ? "text.primary" : "text.secondary" }}>
+    <ListItemButton
+      selected={selected}
+      onClick={onClick}
+      sx={(t) => ({
+        my: 0.375,
+        minHeight: 38,
+        px: 1.5,
+        borderRadius: "12px",
+        transition: "background-color 140ms, box-shadow 140ms, color 140ms",
+        "&.Mui-selected": {
+          bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
+          boxShadow:
+            "0 1px 3px rgba(15, 23, 42, 0.07), 0 0 0 1px var(--mui-palette-border-light)",
+          "&:hover": {
+            bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
+          },
+        },
+      })}
+    >
+      <ListItemIcon sx={{ color: selected ? "primary.main" : "text.secondary" }}>
         {item.icon}
       </ListItemIcon>
       <ListItemText
@@ -141,7 +159,10 @@ function NavItem({
         slotProps={{
           primary: {
             variant: "body1",
-            sx: { fontWeight: 500, color: selected ? "text.primary" : "text.secondary" },
+            sx: {
+              fontWeight: selected ? 600 : 500,
+              color: selected ? "text.primary" : "text.secondary",
+            },
           },
         }}
       />

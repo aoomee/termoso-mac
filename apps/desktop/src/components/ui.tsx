@@ -236,6 +236,8 @@ export function EntityCard({
           minHeight: dense ? 48 : 64,
           borderRadius: 2,
           bgcolor: "surface.high",
+          border: 1,
+          borderColor: "border.light",
           cursor: "default",
           outline: "1px solid transparent",
           outlineOffset: -1,
@@ -367,6 +369,8 @@ export function SectionCard({
       sx={[
         {
           bgcolor: "surface.high",
+          border: 1,
+          borderColor: "border.light",
           borderRadius: 2,
           p: 2,
           display: "flex",
@@ -426,9 +430,9 @@ export function Toolbar({
           alignItems: "center",
           flexWrap: "wrap",
           gap: 1,
-          px: 2,
-          py: 1,
-          minHeight: 48,
+          px: 2.5,
+          py: 1.25,
+          minHeight: 50,
           borderBottom: 1,
           borderColor: "border.light",
         },
@@ -579,11 +583,11 @@ export function SplitButton({
         disabled={disabled}
         disableElevation
         sx={{
-          borderRadius: "10px",
+          borderRadius: "12px",
           overflow: "hidden",
-          "& .MuiButtonGroup-grouped": { minWidth: 0 },
+          "& .MuiButtonGroup-grouped": { minWidth: 0, borderRadius: 0 },
           "& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton": {
-            borderRight: "1px solid rgba(0,0,0,0.25)",
+            borderRight: "1px solid var(--mui-palette-border-light)",
           },
         }}
       >
@@ -877,21 +881,22 @@ export function SidePanel({
         bgcolor: "surface.base",
         border: 1,
         borderColor: "border.light",
-        borderRadius: "14px",
+        borderRadius: "18px",
         overflow: "hidden",
-        my: 1,
-        mr: 1,
+        my: 1.25,
+        mr: 1.25,
+        boxShadow: "0 4px 20px rgba(15, 23, 42, 0.06)",
         minHeight: 0,
         ...(narrow && {
           position: "absolute",
-          top: 8,
-          right: 8,
-          bottom: 8,
+          top: 10,
+          right: 10,
+          bottom: 10,
           my: 0,
           mr: 0,
           zIndex: 3,
           maxWidth: "calc(100% - 48px)",
-          boxShadow: "0 8px 24px rgba(0,0,0,0.28)",
+          boxShadow: "0 12px 36px rgba(15, 23, 42, 0.22)",
         }),
       }}
     >

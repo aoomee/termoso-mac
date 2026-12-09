@@ -1010,7 +1010,7 @@ export function SettingsDialog() {
             flexDirection: "column",
             bgcolor: "surface.base",
             backgroundImage: "none",
-            borderRadius: "18px",
+            borderRadius: "22px",
             overflow: "hidden",
           },
         },

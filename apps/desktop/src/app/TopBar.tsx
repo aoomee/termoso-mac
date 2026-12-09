@@ -108,12 +108,12 @@ export function TopBar() {
         display: "flex",
         alignItems: "center",
         alignSelf: "center",
-        height: 28,
-        px: 1.125,
+        height: 30,
+        px: 1.5,
         mx: 0.25,
         maxWidth: 220,
         flexShrink: 0,
-        borderRadius: "9px",
+        borderRadius: "999px",
         border: "1.5px dashed var(--mui-palette-primary-main)",
         bgcolor: (t) => alpha(t.palette.primary.main, 0.14),
         color: "text.primary",
@@ -141,8 +141,8 @@ export function TopBar() {
         height: sizes.topbar,
         flexShrink: 0,
         bgcolor: "surface.lowest",
-        pl: IS_MAC ? `${MAC_TRAFFIC_LIGHTS_WIDTH}px` : 1.25,
-        pr: IS_MAC ? 1.5 : 1,
+        pl: IS_MAC ? `${MAC_TRAFFIC_LIGHTS_WIDTH}px` : 1.5,
+        pr: IS_MAC ? 1.75 : 1.25,
         userSelect: "none",
       }}
     >
@@ -170,7 +170,7 @@ export function TopBar() {
                   e.stopPropagation();
                   setVaultMenu(e.currentTarget);
                 }}
-                sx={{ width: 22, height: 22, borderRadius: "6px", mr: -0.5, color: "inherit" }}
+                sx={{ width: 22, height: 22, borderRadius: "999px", mr: -0.5, color: "inherit" }}
               >
                 <ExpandMoreRoundedIcon
                   sx={{
@@ -260,7 +260,7 @@ export function TopBar() {
           sx={{
             alignSelf: "center",
             mx: 0.375,
-            borderRadius: "9px",
+            borderRadius: "999px",
             boxShadow: newWorkspaceOver
               ? "inset 0 0 0 1.5px var(--mui-palette-primary-main)"
               : "none",
@@ -270,7 +270,7 @@ export function TopBar() {
           <Tooltip title={tr("New tab")}>
             <IconButton
               onClick={goToNewTab}
-              sx={{ width: 28, height: 28, borderRadius: "9px" }}
+              sx={{ width: 30, height: 30, borderRadius: "999px" }}
               aria-label={tr("New tab")}
             >
               <AddRoundedIcon fontSize="small" />
@@ -321,9 +321,9 @@ function PaneTools({ tab }: { tab: TerminalTab }) {
         <IconButton
           onClick={() => toggleSidePanel()}
           sx={{
-            width: 28,
-            height: 28,
-            borderRadius: "9px",
+            width: 30,
+            height: 30,
+            borderRadius: "999px",
             ...(sidePanel ? { color: "text.primary", bgcolor: "action.selected" } : undefined),
           }}
         >
@@ -742,24 +742,24 @@ function TopTab({
           if (e.button === 1) onMiddleClick?.();
         }}
         {...drag}
-        sx={{
+        sx={(t) => ({
           display: "flex",
           alignItems: "center",
           alignSelf: "center",
           gap: 0.625,
-          height: 28,
-          pl: 1.125,
-          pr: onClose ? 0.5 : 1.125,
+          height: 30,
+          pl: 1.5,
+          pr: onClose ? 0.75 : 1.5,
           mx: 0.25,
           // Chrome-style: every tab shrinks evenly as more open, the label
           // truncates, and the close button always stays inside the tab.
           flex: fluid ? "0 1 220px" : "0 0 auto",
           minWidth: fluid ? (active ? 84 : 52) : 0,
           maxWidth: 220,
-          borderRadius: "9px",
+          borderRadius: "999px",
           cursor: "default",
           opacity: faded ? 0.4 : 1,
-          transition: "background-color 120ms, color 120ms, box-shadow 120ms",
+          transition: "background-color 140ms, color 140ms, box-shadow 140ms",
           boxShadow:
             dropSide === "before"
               ? "-2px 0 0 0 var(--mui-palette-primary-main)"
@@ -768,18 +768,28 @@ function TopTab({
                 : dropSide === "into"
                   ? "inset 0 0 0 1.5px var(--mui-palette-primary-main)"
                   : active
-                    ? "0 1px 2px rgba(0,0,0,0.06), inset 0 0 0 1px var(--mui-palette-border-light)"
+                    ? "0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--mui-palette-border-light)"
                     : "none",
           bgcolor:
-            dropSide === "into" ? "action.selected" : active ? "surface.high" : "transparent",
+            dropSide === "into"
+              ? "action.selected"
+              : active
+                ? t.palette.mode === "dark"
+                  ? "surface.high"
+                  : "surface.base"
+                : "transparent",
           color: active ? "text.primary" : "text.secondary",
           "&:hover": {
-            bgcolor: active ? "surface.high" : "action.hover",
+            bgcolor: active
+              ? t.palette.mode === "dark"
+                ? "surface.high"
+                : "surface.base"
+              : "action.hover",
             color: "text.primary",
           },
           "&:hover .tab-close": { opacity: 1 },
           "& > svg": { color: active ? "text.primary" : "text.secondary" },
-        }}
+        })}
       >
         {icon}
         {editor ?? (
@@ -803,7 +813,7 @@ function TopTab({
               opacity: active ? 0.7 : 0,
               width: 18,
               height: 18,
-              borderRadius: "6px",
+              borderRadius: "999px",
               ml: 0.25,
               flexShrink: 0,
             }}

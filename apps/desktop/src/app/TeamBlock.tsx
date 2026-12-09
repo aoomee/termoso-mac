@@ -54,18 +54,18 @@ const serverBase = (url: string) => url.replace(/\/+$/, "");
 export function TeamBlock() {
   return (
     <Box
-      sx={{
+      sx={(t) => ({
         display: "inline-flex",
         alignItems: "center",
-        height: 28,
-        p: "2px",
+        height: 30,
+        p: "3px",
         gap: "2px",
-        borderRadius: "9px",
-        bgcolor: "surface.high",
+        borderRadius: "999px",
+        bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
         border: 1,
         borderColor: "border.light",
-        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
-      }}
+        boxShadow: "0 1px 3px rgba(15, 23, 42, 0.06)",
+      })}
     >
       <AccountAvatar />
       <Box sx={{ width: "1px", height: 14, bgcolor: "border.light", mx: "1px", flexShrink: 0 }} />
@@ -171,24 +171,26 @@ function AccountAvatar() {
           aria-label={tr("Account")}
           sx={{
             position: "relative",
-            width: 22,
-            height: 22,
-            borderRadius: "7px",
+            width: 24,
+            height: 24,
+            borderRadius: "999px",
             display: "grid",
             placeItems: "center",
             color: "text.secondary",
-            transition: "background-color 120ms, color 120ms",
+            transition: "background-color 140ms, color 140ms",
             "&:hover": { bgcolor: "action.hover", color: "text.primary" },
           }}
         >
           {account ? (
-            <PersonAvatar
-              size={22}
-              kind="account"
-              label={initialsOf(account.displayName, account.email)}
-              userId={account.userId}
-              avatar={account.avatar}
-            />
+            <Box sx={{ width: 22, height: 22, borderRadius: "999px", overflow: "hidden" }}>
+              <PersonAvatar
+                size={22}
+                kind="account"
+                label={initialsOf(account.displayName, account.email)}
+                userId={account.userId}
+                avatar={account.avatar}
+              />
+            </Box>
           ) : (
             <PersonOutlineRoundedIcon sx={{ fontSize: 16 }} />
           )}
@@ -360,13 +362,13 @@ function TeamButton() {
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            height: 22,
-            minWidth: 22,
+            height: 24,
+            minWidth: 24,
             px: stack.length > 0 ? 0.5 : 0,
             gap: 0.375,
-            borderRadius: "7px",
+            borderRadius: "999px",
             color: "text.secondary",
-            transition: "background-color 120ms, color 120ms",
+            transition: "background-color 140ms, color 140ms",
             "&:hover": { bgcolor: "action.hover", color: "text.primary" },
           }}
         >

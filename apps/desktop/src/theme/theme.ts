@@ -24,33 +24,39 @@ export const emerald = {
   light: "#5FD0A4",
 };
 
+export const accent = {
+  main: "#0071E3",
+  dark: "#005BB5",
+  light: "#3898FF",
+};
+
 export const sky = {
   main: "#5AA9E6",
   dark: "#3D86BF",
   light: "#8CC5F0",
 };
 
-/** Four stacked layers, lowest → highest. Cards never draw borders; they sit one layer up. */
+/** Four stacked layers, lowest → highest. Cards sit cleanly with subtle hairline elevation. */
 export const dark = {
-  lowest: "#141826",
-  base: "#1C2032",
-  high: "#262B3F",
-  highest: "#30364C",
-  strong: "#3E4459",
-  disabled: "#5A5E73",
-  secondary: "#8D91A5",
-  text: "#F1F3F8",
+  lowest: "#0F121A",
+  base: "#161A24",
+  high: "#1E2331",
+  highest: "#272D3E",
+  strong: "#333B50",
+  disabled: "#5A6275",
+  secondary: "#8E97AA",
+  text: "#F3F5F9",
 };
 
 export const light = {
-  lowest: "#EEF1F5",
-  base: "#F7F9FB",
-  high: "#FFFFFF",
-  highest: "#E7EBF1",
-  strong: "#C9D0DB",
-  disabled: "#9AA3B2",
-  secondary: "#626D80",
-  text: "#171B26",
+  lowest: "#F3F5F8",
+  base: "#FFFFFF",
+  high: "#F5F7FA",
+  highest: "#EBEEF4",
+  strong: "#DFE4ED",
+  disabled: "#94A3B8",
+  secondary: "#64748B",
+  text: "#111827",
 };
 
 const grey = "#8D91A5";
@@ -79,14 +85,14 @@ export const monoFontFamily = [
 
 /** Control heights shared by buttons, inputs, list rows. */
 export const sizes = {
-  control: 32,
+  control: 34,
   input: 40,
   row: 44,
   tile: 40,
   tileSmall: 32,
-  sidebar: 216,
+  sidebar: 212,
   panel: 360,
-  topbar: 46,
+  topbar: 48,
 } as const;
 
 export const theme = createTheme({
@@ -96,9 +102,9 @@ export const theme = createTheme({
       palette: {
         mode: "dark",
         primary: {
-          main: emerald.main,
-          dark: emerald.dark,
-          light: emerald.light,
+          main: accent.light,
+          dark: accent.main,
+          light: "#6AB3FF",
           contrastText: "#FFFFFF",
         },
         secondary: {
@@ -120,20 +126,20 @@ export const theme = createTheme({
           strong: dark.strong,
         },
         border: {
-          light: alpha(grey, 0.1),
-          basic: alpha(grey, 0.22),
-          strong: dark.strong,
+          light: "rgba(255, 255, 255, 0.08)",
+          basic: "rgba(255, 255, 255, 0.15)",
+          strong: "#3E465E",
         },
         text: {
           primary: dark.text,
           secondary: dark.secondary,
           disabled: dark.disabled,
         },
-        divider: alpha(grey, 0.14),
+        divider: "rgba(255, 255, 255, 0.08)",
         action: {
           hover: alpha(grey, 0.1),
           selected: alpha(grey, 0.16),
-          focus: alpha(emerald.main, 0.24),
+          focus: alpha(accent.light, 0.24),
           disabledBackground: alpha(grey, 0.1),
         },
       },
@@ -142,9 +148,9 @@ export const theme = createTheme({
       palette: {
         mode: "light",
         primary: {
-          main: emerald.dark,
-          dark: "#166B4C",
-          light: emerald.main,
+          main: accent.main,
+          dark: accent.dark,
+          light: accent.light,
           contrastText: "#FFFFFF",
         },
         secondary: {
@@ -166,20 +172,21 @@ export const theme = createTheme({
           strong: light.strong,
         },
         border: {
-          light: alpha("#3B4557", 0.08),
-          basic: alpha("#3B4557", 0.18),
-          strong: light.strong,
+          light: "rgba(15, 23, 42, 0.07)",
+          basic: "rgba(15, 23, 42, 0.12)",
+          strong: "#CBD5E1",
         },
         text: {
           primary: light.text,
           secondary: light.secondary,
           disabled: light.disabled,
         },
-        divider: alpha("#3B4557", 0.12),
+        divider: "rgba(15, 23, 42, 0.07)",
         action: {
-          hover: alpha("#3B4557", 0.06),
-          selected: alpha("#3B4557", 0.1),
-          focus: alpha(emerald.dark, 0.2),
+          hover: "rgba(15, 23, 42, 0.045)",
+          selected: "rgba(15, 23, 42, 0.08)",
+          focus: "rgba(0, 113, 227, 0.18)",
+          disabledBackground: "rgba(15, 23, 42, 0.05)",
         },
       },
     },
@@ -214,17 +221,18 @@ export const theme = createTheme({
         html: { backgroundColor: "transparent" },
         body: { minHeight: "100vh", backgroundColor: "transparent" },
         code: { fontFamily: monoFontFamily },
-        "::selection": { backgroundColor: alpha(emerald.main, 0.35) },
+        "::selection": { backgroundColor: alpha(accent.main, 0.28) },
       },
     },
     MuiButton: {
       defaultProps: { disableElevation: true, size: "small" },
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 10,
+          borderRadius: 12,
           minHeight: sizes.control,
-          paddingInline: 12,
+          paddingInline: 14,
           gap: 6,
+          transition: "background-color 140ms, box-shadow 140ms, border-color 140ms",
           "& .MuiButton-startIcon": { marginRight: 0, marginLeft: -2 },
           "& .MuiButton-endIcon": { marginLeft: 0, marginRight: -4 },
           "& .MuiButton-startIcon > *:nth-of-type(1), & .MuiButton-endIcon > *:nth-of-type(1)": {
@@ -234,19 +242,30 @@ export const theme = createTheme({
             {
               props: { variant: "tonal" },
               style: {
-                backgroundColor: t.vars.palette.surface.highest,
+                backgroundColor: t.vars.palette.surface.high,
+                border: `1px solid ${t.vars.palette.border.light}`,
                 color: t.vars.palette.text.primary,
-                "&:hover": { backgroundColor: t.vars.palette.border.strong },
+                "&:hover": {
+                  backgroundColor: t.vars.palette.surface.highest,
+                  borderColor: t.vars.palette.border.basic,
+                },
                 "&.Mui-disabled": {
                   backgroundColor: t.vars.palette.action.disabledBackground,
+                  borderColor: "transparent",
                 },
               },
             },
           ],
         }),
-        sizeSmall: { minHeight: sizes.control, paddingInline: 12 },
-        sizeMedium: { minHeight: 36, paddingInline: 14 },
-        sizeLarge: { minHeight: 40, paddingInline: 16, fontSize: "0.875rem" },
+        contained: {
+          borderRadius: 999,
+          boxShadow: "0 2px 8px rgba(0, 113, 227, 0.22)",
+          "&:hover": { boxShadow: "0 4px 12px rgba(0, 113, 227, 0.28)" },
+          "&.Mui-disabled": { boxShadow: "none" },
+        },
+        sizeSmall: { minHeight: sizes.control, paddingInline: 14 },
+        sizeMedium: { minHeight: 38, paddingInline: 18 },
+        sizeLarge: { minHeight: 42, paddingInline: 22, fontSize: "0.875rem" },
         outlined: ({ theme: t }) => ({
           borderColor: t.vars.palette.border.basic,
           color: t.vars.palette.text.primary,
@@ -265,7 +284,7 @@ export const theme = createTheme({
       defaultProps: { size: "small" },
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 10,
+          borderRadius: 12,
           color: t.vars.palette.text.secondary,
           "&:hover": {
             backgroundColor: t.vars.palette.action.hover,
@@ -284,8 +303,9 @@ export const theme = createTheme({
     MuiToggleButtonGroup: {
       styleOverrides: {
         root: ({ theme: t }) => ({
-          backgroundColor: t.vars.palette.surface.highest,
-          borderRadius: 10,
+          backgroundColor: t.vars.palette.surface.high,
+          border: `1px solid ${t.vars.palette.border.light}`,
+          borderRadius: 12,
           padding: 3,
           gap: 2,
         }),
@@ -296,8 +316,8 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           border: 0,
-          borderRadius: "8px !important",
-          minHeight: sizes.control - 4,
+          borderRadius: "9px !important",
+          minHeight: sizes.control - 6,
           padding: "0 10px",
           color: t.vars.palette.text.secondary,
           textTransform: "none",
@@ -305,6 +325,7 @@ export const theme = createTheme({
           "&.Mui-selected": {
             backgroundColor: t.vars.palette.surface.base,
             color: t.vars.palette.text.primary,
+            boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)",
             "&:hover": { backgroundColor: t.vars.palette.surface.base },
           },
         }),
@@ -324,6 +345,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           backgroundColor: t.vars.palette.surface.high,
+          border: `1px solid ${t.vars.palette.border.light}`,
           borderRadius: 16,
         }),
       },
@@ -344,13 +366,18 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           borderRadius: 12,
-          backgroundColor: "transparent",
+          backgroundColor: t.vars.palette.surface.high,
           fontSize: "0.875rem",
+          transition: "background-color 140ms, box-shadow 140ms",
           "& .MuiOutlinedInput-notchedOutline": {
-            borderColor: t.vars.palette.border.basic,
+            borderColor: t.vars.palette.border.light,
           },
           "&:hover .MuiOutlinedInput-notchedOutline": {
-            borderColor: t.vars.palette.border.strong,
+            borderColor: t.vars.palette.border.basic,
+          },
+          "&.Mui-focused": {
+            backgroundColor: t.vars.palette.surface.base,
+            boxShadow: `0 0 0 3px ${t.vars.palette.action.focus}`,
           },
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
             borderColor: t.vars.palette.primary.main,
@@ -370,11 +397,15 @@ export const theme = createTheme({
     MuiMenu: {
       styleOverrides: {
         paper: ({ theme: t }) => ({
-          backgroundColor: t.vars.palette.surface.high,
-          borderRadius: 14,
+          backgroundColor: t.vars.palette.surface.base,
+          borderRadius: 16,
           border: `1px solid ${t.vars.palette.border.light}`,
-          boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
-          marginTop: 4,
+          boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
+          ...t.applyStyles("dark", {
+            backgroundColor: t.vars.palette.surface.high,
+            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
+          }),
+          marginTop: 6,
           minWidth: 180,
         }),
         list: { padding: 6 },
@@ -399,20 +430,28 @@ export const theme = createTheme({
     MuiPopover: {
       styleOverrides: {
         paper: ({ theme: t }) => ({
-          backgroundColor: t.vars.palette.surface.high,
-          borderRadius: 14,
+          backgroundColor: t.vars.palette.surface.base,
+          borderRadius: 16,
           border: `1px solid ${t.vars.palette.border.light}`,
-          boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
+          boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
+          ...t.applyStyles("dark", {
+            backgroundColor: t.vars.palette.surface.high,
+            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
+          }),
         }),
       },
     },
     MuiAutocomplete: {
       styleOverrides: {
         paper: ({ theme: t }) => ({
-          backgroundColor: t.vars.palette.surface.high,
-          borderRadius: 14,
+          backgroundColor: t.vars.palette.surface.base,
+          borderRadius: 16,
           border: `1px solid ${t.vars.palette.border.light}`,
-          boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
+          boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
+          ...t.applyStyles("dark", {
+            backgroundColor: t.vars.palette.surface.high,
+            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
+          }),
         }),
         option: { borderRadius: 10, minHeight: 34, fontSize: "0.875rem" },
         listbox: { padding: 6 },
@@ -424,11 +463,20 @@ export const theme = createTheme({
           fontWeight: 500,
           borderRadius: 999,
           backgroundColor: t.vars.palette.surface.highest,
-          "&.MuiChip-filled.MuiChip-colorPrimary, &.MuiChip-filled.MuiChip-colorSuccess": {
-            backgroundColor: alpha(emerald.main, 0.18),
-            color: emerald.light,
-            "&:hover": { backgroundColor: alpha(emerald.main, 0.26) },
-            ...t.applyStyles("light", { color: emerald.dark }),
+          "&.MuiChip-filled.MuiChip-colorPrimary": {
+            backgroundColor: alpha(accent.main, 0.12),
+            color: accent.main,
+            "&:hover": { backgroundColor: alpha(accent.main, 0.2) },
+            ...t.applyStyles("dark", {
+              backgroundColor: alpha(accent.light, 0.18),
+              color: accent.light,
+            }),
+          },
+          "&.MuiChip-filled.MuiChip-colorSuccess": {
+            backgroundColor: alpha(emerald.main, 0.16),
+            color: emerald.dark,
+            "&:hover": { backgroundColor: alpha(emerald.main, 0.24) },
+            ...t.applyStyles("dark", { color: emerald.light }),
           },
           "&.MuiChip-filled.MuiChip-colorSecondary, &.MuiChip-filled.MuiChip-colorInfo": {
             backgroundColor: alpha(sky.main, 0.18),
@@ -457,7 +505,7 @@ export const theme = createTheme({
     MuiListItemButton: {
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 10,
+          borderRadius: 12,
           paddingBlock: 6,
           "&.Mui-selected": {
             backgroundColor: t.vars.palette.surface.highest,
@@ -477,9 +525,13 @@ export const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: ({ theme: t }) => ({
-          borderRadius: 18,
+          borderRadius: 22,
           backgroundColor: t.vars.palette.surface.base,
           border: `1px solid ${t.vars.palette.border.light}`,
+          boxShadow: "0 24px 60px rgba(15, 23, 42, 0.22)",
+          ...t.applyStyles("dark", {
+            boxShadow: "0 24px 60px rgba(0, 0, 0, 0.55)",
+          }),
         }),
       },
     },
@@ -530,7 +582,7 @@ export const theme = createTheme({
     },
     MuiAlert: {
       styleOverrides: {
-        root: { borderRadius: 12, fontSize: "0.8125rem", alignItems: "center" },
+        root: { borderRadius: 14, fontSize: "0.8125rem", alignItems: "center" },
         standard: ({ theme: t }) => ({
           color: t.vars.palette.text.primary,
           "&.MuiAlert-colorInfo": { backgroundColor: alpha(sky.main, 0.12) },

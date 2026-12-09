@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
+import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import { useState, type ReactNode } from "react";
 import { ActionMenu, type MenuAction } from "@/components/ui";
-import { LogoMark } from "@/components/Logo";
 import { Keys } from "./Keys";
 import { bindingsOf, useShortcuts, type Command } from "./shortcuts";
 import { tr, msg } from "@/i18n";
@@ -136,16 +136,21 @@ export function AppMenuButton() {
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
-          width: 28,
-          height: 28,
-          borderRadius: "9px",
+          width: 30,
+          height: 30,
+          borderRadius: "999px",
+          color: "text.secondary",
           cursor: "pointer",
+          transition: "background-color 140ms, color 140ms",
           "& svg": { pointerEvents: "none" },
-          "&:hover, &[aria-expanded='true']": { bgcolor: "action.hover" },
+          "&:hover, &[aria-expanded='true']": {
+            bgcolor: "action.hover",
+            color: "text.primary",
+          },
         }}
         aria-expanded={anchor ? "true" : "false"}
       >
-        <LogoMark size={20} />
+        <MenuRoundedIcon sx={{ fontSize: 18 }} />
       </Box>
       <ActionMenu anchor={anchor} onClose={() => setAnchor(null)} items={items} />
     </>
