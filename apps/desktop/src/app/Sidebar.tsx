@@ -75,11 +75,11 @@ export function Sidebar() {
         sx={{
           flex: 1,
           overflowY: "auto",
-          px: 1,
-          pt: 1,
+          px: 0.75,
+          pt: 0.5,
           display: "flex",
           flexDirection: "column",
-          gap: "8px",
+          gap: "4px",
         }}
       >
         {items.map((item) => (
@@ -99,15 +99,15 @@ export function Sidebar() {
       </List>
       <Box
         sx={{
-          px: 1,
-          pb: 1,
-          pt: 1.25,
+          px: 0.75,
+          pb: 0.75,
+          pt: 0.75,
           mt: 0.5,
           borderTop: 1,
           borderColor: "border.light",
           display: "flex",
           flexDirection: "column",
-          gap: "8px",
+          gap: "4px",
         }}
       >
         <NavItem
@@ -122,7 +122,15 @@ export function Sidebar() {
         <Tooltip title={footerTip(account)} placement="right">
           <ListItemButton
             onClick={() => goToSettings("account")}
-            sx={{ mb: 0, py: 0.75, px: 1.5, gap: 1.25, alignItems: "center", borderRadius: "16px" }}
+            sx={{
+              flex: "0 0 auto",
+              mb: 0,
+              py: 0.625,
+              px: 1.25,
+              gap: 1,
+              alignItems: "center",
+              borderRadius: "14px",
+            }}
           >
             <FooterIcon account={account} />
             <Box sx={{ minWidth: 0 }}>
@@ -159,10 +167,10 @@ function NavItem({
       selected={selected}
       onClick={onClick}
       sx={(t) => ({
+        flex: "0 0 auto",
         mb: 0,
-        flexShrink: 0,
-        minHeight: 38,
-        px: 1.75,
+        height: 34,
+        px: 1.5,
         borderRadius: "999px",
         transition: "background-color 140ms, box-shadow 140ms, color 140ms",
         "&.Mui-selected": {
@@ -175,15 +183,22 @@ function NavItem({
         },
       })}
     >
-      <ListItemIcon sx={{ color: selected ? "primary.main" : "text.secondary" }}>
+      <ListItemIcon
+        sx={{
+          minWidth: 28,
+          color: selected ? "primary.main" : "text.secondary",
+          "& svg": { fontSize: 17 },
+        }}
+      >
         {item.icon}
       </ListItemIcon>
       <ListItemText
         primary={tr(item.label)}
         slotProps={{
           primary: {
-            variant: "body1",
+            variant: "body2",
             sx: {
+              fontSize: "0.84rem",
               fontWeight: selected ? 600 : 500,
               color: selected ? "text.primary" : "text.secondary",
             },

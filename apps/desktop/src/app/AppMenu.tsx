@@ -136,8 +136,8 @@ export function AppMenuButton() {
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
-          width: 30,
-          height: 30,
+          width: 28,
+          height: 28,
           borderRadius: "999px",
           color: "text.secondary",
           cursor: "pointer",
@@ -150,7 +150,7 @@ export function AppMenuButton() {
         }}
         aria-expanded={anchor ? "true" : "false"}
       >
-        <MenuRoundedIcon sx={{ fontSize: 18 }} />
+        <MenuRoundedIcon sx={{ fontSize: 17 }} />
       </Box>
       <ActionMenu anchor={anchor} onClose={() => setAnchor(null)} items={items} />
     </>

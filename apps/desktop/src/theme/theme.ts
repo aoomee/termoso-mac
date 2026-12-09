@@ -85,14 +85,14 @@ export const monoFontFamily = [
 
 /** Control heights shared by buttons, inputs, list rows. */
 export const sizes = {
-  control: 34,
-  input: 40,
-  row: 44,
+  control: 32,
+  input: 38,
+  row: 40,
   tile: 40,
   tileSmall: 32,
-  sidebar: 212,
+  sidebar: 196,
   panel: 360,
-  topbar: 48,
+  topbar: 44,
 } as const;
 
 export const theme = createTheme({
@@ -230,7 +230,7 @@ export const theme = createTheme({
         root: ({ theme: t }) => ({
           borderRadius: 999,
           minHeight: sizes.control,
-          paddingInline: 14,
+          paddingInline: 12,
           gap: 6,
           transition: "background-color 140ms, box-shadow 140ms, border-color 140ms",
           "& .MuiButton-startIcon": { marginRight: 0, marginLeft: -2 },
@@ -265,9 +265,9 @@ export const theme = createTheme({
           "&:hover": { boxShadow: "0 4px 12px rgba(0, 113, 227, 0.28)" },
           "&.Mui-disabled": { boxShadow: "none" },
         },
-        sizeSmall: { minHeight: sizes.control, paddingInline: 14 },
-        sizeMedium: { minHeight: 38, paddingInline: 18 },
-        sizeLarge: { minHeight: 42, paddingInline: 22, fontSize: "0.875rem" },
+        sizeSmall: { minHeight: sizes.control, paddingInline: 12 },
+        sizeMedium: { minHeight: 36, paddingInline: 16 },
+        sizeLarge: { minHeight: 40, paddingInline: 20, fontSize: "0.875rem" },
         outlined: ({ theme: t }) => ({
           borderColor: t.vars.palette.border.basic,
           color: t.vars.palette.text.primary,
@@ -367,11 +367,11 @@ export const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme: t }) => ({
-          borderRadius: 999,
+          borderRadius: 14,
           backgroundColor: t.vars.palette.surface.base,
           fontSize: "0.875rem",
           transition: "background-color 140ms, box-shadow 140ms",
-          "&.MuiInputBase-multiline": { borderRadius: 18 },
+          "&.MuiInputBase-multiline": { borderRadius: 16 },
           "& .MuiOutlinedInput-notchedOutline": {
             borderColor: t.vars.palette.border.basic,
           },
@@ -390,8 +390,8 @@ export const theme = createTheme({
           "& .MuiInputBase-inputAdornedStart": { paddingLeft: 0 },
         }),
         input: {
-          paddingBlock: 9.5,
-          paddingInline: 16,
+          paddingBlock: 8.5,
+          paddingInline: 12,
           "&.MuiInputBase-inputMultiline": { paddingInline: 0 },
         },
       },
@@ -423,7 +423,8 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           borderRadius: 12,
-          minHeight: 34,
+          flexShrink: 0,
+          minHeight: 32,
           fontSize: "0.875rem",
           paddingInline: 10,
           gap: 10,
@@ -461,7 +462,7 @@ export const theme = createTheme({
             boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
           }),
         }),
-        option: { borderRadius: 12, minHeight: 34, fontSize: "0.875rem" },
+        option: { borderRadius: 12, flexShrink: 0, minHeight: 32, fontSize: "0.875rem" },
         listbox: { padding: 6, display: "flex", flexDirection: "column", gap: 3 },
       },
     },
@@ -514,8 +515,8 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           borderRadius: 12,
-          paddingBlock: 6,
-          marginBottom: 4,
+          paddingBlock: 5,
+          marginBottom: 3,
           "&:last-child": { marginBottom: 0 },
           "&.Mui-selected": {
             backgroundColor: t.vars.palette.surface.highest,
@@ -535,7 +536,7 @@ export const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: ({ theme: t }) => ({
-          borderRadius: 24,
+          borderRadius: 20,
           backgroundColor: t.vars.palette.surface.base,
           border: `1px solid ${t.vars.palette.border.light}`,
           boxShadow: "0 24px 60px rgba(15, 23, 42, 0.22)",

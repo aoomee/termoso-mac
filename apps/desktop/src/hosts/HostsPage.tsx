@@ -953,15 +953,15 @@ export function HostsPage() {
   return (
     <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
       <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-        <Box sx={{ px: 2.5, pt: 1.75, pb: 0.75 }}>
+        <Box sx={{ px: 2, pt: 1.25, pb: 0.5 }}>
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              height: 44,
-              pl: 0.75,
-              pr: 0.75,
-              gap: 0.75,
+              height: 38,
+              pl: 0.5,
+              pr: 0.5,
+              gap: 0.5,
               borderRadius: "999px",
               bgcolor: "surface.high",
               border: 1,
@@ -1005,7 +1005,7 @@ export function HostsPage() {
                     !quickTarget && !liveLink && !(visibleHosts.length === 1 && search.trim())
                   }
                   onClick={onSearchEnter}
-                  sx={{ flexShrink: 0, height: 32, px: 2, borderRadius: "999px" }}
+                  sx={{ flexShrink: 0, height: 28, minHeight: 28, px: 1.75, borderRadius: "999px" }}
                 >
                   {tr("Connect")}
                 </Button>

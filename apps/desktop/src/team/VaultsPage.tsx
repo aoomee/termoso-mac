@@ -103,10 +103,10 @@ export function VaultsPage() {
             <Alert severity="error">{errorMessage(vaults.error)}</Alert>
           ) : (
             <Stack
-              spacing={2}
+              spacing={1.5}
               sx={{
                 width: "100%",
-                maxWidth: 680,
+                maxWidth: 660,
                 mx: "auto",
                 my: !open && list.length <= 2 ? "auto" : 0,
               }}

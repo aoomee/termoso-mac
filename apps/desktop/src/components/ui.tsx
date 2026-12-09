@@ -233,7 +233,7 @@ export function EntityCard({
           px: dense ? 1.25 : 1.5,
           py: dense ? 0.75 : 1.25,
           minHeight: dense ? 48 : 64,
-          borderRadius: "18px",
+          borderRadius: "16px",
           bgcolor: "surface.high",
           border: 1,
           borderColor: "border.light",
@@ -370,11 +370,11 @@ export function SectionCard({
           bgcolor: "surface.high",
           border: 1,
           borderColor: "border.light",
-          borderRadius: "18px",
-          p: 2,
+          borderRadius: "16px",
+          p: 1.75,
           display: "flex",
           flexDirection: "column",
-          gap: 1.5,
+          gap: 1,
         },
         tone === "warning" && {
           outline: "1px solid",
@@ -429,9 +429,9 @@ export function Toolbar({
           alignItems: "center",
           flexWrap: "wrap",
           gap: 1,
-          px: 2.5,
-          py: 1.25,
-          minHeight: 50,
+          px: 2,
+          py: 0.75,
+          minHeight: 44,
           borderBottom: 1,
           borderColor: "border.light",
         },
@@ -470,7 +470,7 @@ export function SearchField({
       placeholder={placeholder}
       autoFocus={autoFocus}
       fullWidth={false}
-      sx={{ width, "& .MuiOutlinedInput-root": { height: sizes.control } }}
+      sx={{ width, "& .MuiOutlinedInput-root": { height: sizes.control, borderRadius: "999px" } }}
       slotProps={{
         input: {
           startAdornment: (
@@ -928,10 +928,10 @@ export function SidePanel({
         bgcolor: "surface.base",
         border: 1,
         borderColor: "border.light",
-        borderRadius: "20px",
+        borderRadius: "16px",
         overflow: "hidden",
-        my: 1.25,
-        mr: 1.25,
+        my: 1,
+        mr: 1,
         boxShadow: "0 4px 20px rgba(15, 23, 42, 0.06)",
         minHeight: 0,
         ...(narrow && {
@@ -1034,8 +1034,8 @@ export function SettingRow({
         flexWrap: "wrap",
         columnGap: 2,
         rowGap: 0.75,
-        minHeight: compact ? 36 : sizes.row,
-        py: compact ? 0.25 : 0.75,
+        minHeight: compact ? 34 : 40,
+        py: compact ? 0.25 : 0.5,
         borderBottom: last ? 0 : 1,
         borderColor: "border.light",
       }}

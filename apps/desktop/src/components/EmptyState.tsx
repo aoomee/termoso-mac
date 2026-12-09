@@ -15,7 +15,7 @@ export function EmptyState({ icon, title, description, action, compact }: Props)
       sx={{
         textAlign: "center",
         my: compact ? 0 : "auto",
-        py: compact ? 4 : 8,
+        py: compact ? 3 : 6,
         px: 2,
         color: "text.secondary",
         display: "flex",
@@ -26,17 +26,17 @@ export function EmptyState({ icon, title, description, action, compact }: Props)
       {icon && (
         <Box
           sx={{
-            width: 64,
-            height: 64,
-            borderRadius: "20px",
+            width: 54,
+            height: 54,
+            borderRadius: "16px",
             bgcolor: "surface.high",
             border: 1,
             borderColor: "border.light",
-            boxShadow: "0 6px 20px rgba(15, 23, 42, 0.06)",
+            boxShadow: "0 4px 14px rgba(15, 23, 42, 0.06)",
             display: "grid",
             placeItems: "center",
-            mb: 2.25,
-            "& svg": { fontSize: 28, color: "text.primary" },
+            mb: 1.75,
+            "& svg": { fontSize: 24, color: "text.primary" },
           }}
         >
           {icon}
@@ -46,11 +46,11 @@ export function EmptyState({ icon, title, description, action, compact }: Props)
         {title}
       </Typography>
       {description && (
-        <Typography variant="body1" sx={{ mt: 0.75, maxWidth: 360, lineHeight: 1.6 }}>
+        <Typography variant="body2" sx={{ mt: 0.75, maxWidth: 420, lineHeight: 1.6 }}>
           {description}
         </Typography>
       )}
-      {action && <Box sx={{ mt: 2.75 }}>{action}</Box>}
+      {action && <Box sx={{ mt: 2 }}>{action}</Box>}
     </Box>
   );
 }

@@ -82,26 +82,30 @@ const PAGES: { id: PageId; label: string; icon: ReactNode }[] = [
 
 export function SettingsPage() {
   const page = useNav((s) => s.settingsPage);
+  const activePage = PAGES.find((p) => p.id === page);
   return (
     <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
       <Box
         sx={{
-          width: 216,
+          width: 192,
           flexShrink: 0,
           bgcolor: "surface.lowest",
           borderRight: 1,
           borderColor: "border.light",
-          py: 2.25,
-          px: 1.5,
+          py: 1.5,
+          px: 1,
           display: "flex",
           flexDirection: "column",
           overflowY: "auto",
         }}
       >
-        <Typography variant="subtitle1" sx={{ px: 1.5, pb: 1.5, fontWeight: 600 }}>
+        <Typography
+          variant="subtitle2"
+          sx={{ px: 1.5, pb: 1, fontWeight: 600, color: "text.secondary" }}
+        >
           {tr("Settings")}
         </Typography>
-        <List dense disablePadding sx={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <List dense disablePadding sx={{ display: "flex", flexDirection: "column", gap: "3px" }}>
           {PAGES.map((p) => {
             const active = page === p.id;
             return (
@@ -110,18 +114,19 @@ export function SettingsPage() {
                 selected={active}
                 onClick={() => setSettingsPage(p.id)}
                 sx={(t) => ({
+                  flex: "0 0 auto",
                   mb: 0,
-                  flexShrink: 0,
-                  minHeight: 38,
-                  px: 1.75,
+                  height: 34,
+                  px: 1.5,
                   borderRadius: "999px",
                   transition: "background-color 140ms, box-shadow 140ms, color 140ms",
                   "& .MuiListItemIcon-root": {
-                    minWidth: 32,
+                    minWidth: 28,
                     color: active ? "primary.main" : "text.secondary",
-                    "& svg": { fontSize: 18 },
+                    "& svg": { fontSize: 17 },
                   },
                   "& .MuiListItemText-primary": {
+                    fontSize: "0.84rem",
                     fontWeight: active ? 600 : 500,
                     color: active ? "text.primary" : "text.secondary",
                   },
@@ -142,15 +147,43 @@ export function SettingsPage() {
           })}
         </List>
       </Box>
-      {page === "team" ? (
-        <TeamPage />
-      ) : page === "vaults" ? (
-        <VaultsPage />
-      ) : page === "sshid" ? (
-        <SshIdPage />
-      ) : (
-        <Page>{page === "account" ? <AccountPage /> : <PreferencesPage page={page} />}</Page>
-      )}
+      <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+        <Box
+          sx={{
+            height: 48,
+            flexShrink: 0,
+            px: 3,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottom: 1,
+            borderColor: "border.light",
+          }}
+        >
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+            {tr(activePage?.label ?? "Settings")}
+          </Typography>
+          <IconButton
+            onClick={closeSettings}
+            aria-label={tr("Close settings")}
+            size="small"
+            sx={{ width: 28, height: 28 }}
+          >
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+        </Box>
+        <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
+          {page === "team" ? (
+            <TeamPage />
+          ) : page === "vaults" ? (
+            <VaultsPage />
+          ) : page === "sshid" ? (
+            <SshIdPage />
+          ) : (
+            <Page>{page === "account" ? <AccountPage /> : <PreferencesPage page={page} />}</Page>
+          )}
+        </Box>
+      </Box>
     </Box>
   );
 }
@@ -184,11 +217,11 @@ function PreferencesPage({
       <Box
         sx={{
           width: "100%",
-          maxWidth: 680,
+          maxWidth: 660,
           mx: "auto",
           display: "flex",
           flexDirection: "column",
-          gap: 2,
+          gap: 1.5,
         }}
       >
         {page === "security" && <SecurityPage s={s} update={update} />}
@@ -1025,7 +1058,7 @@ function Value({ children }: { children: ReactNode }) {
     <Typography
       variant="body2"
       color="text.secondary"
-      sx={{ maxWidth: 360, textAlign: "right", wordBreak: "break-all" }}
+      sx={{ maxWidth: 440, textAlign: "right", wordBreak: "break-word" }}
     >
       {children}
     </Typography>
@@ -1046,28 +1079,20 @@ export function SettingsDialog() {
       slotProps={{
         paper: {
           sx: {
-            width: "min(960px, 92vw)",
-            height: "min(660px, 86vh)",
+            width: "min(900px, 90vw)",
+            height: "min(620px, 84vh)",
             display: "flex",
             flexDirection: "column",
             bgcolor: "surface.base",
             backgroundImage: "none",
-            borderRadius: "24px",
+            borderRadius: "20px",
             overflow: "hidden",
           },
         },
       }}
     >
-      <Box sx={{ flex: 1, minHeight: 0, display: "flex", position: "relative" }}>
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
         <SettingsPage />
-        <IconButton
-          onClick={closeSettings}
-          aria-label={tr("Close settings")}
-          size="small"
-          sx={{ position: "absolute", top: 14, right: 14, width: 30, height: 30 }}
-        >
-          <CloseRoundedIcon fontSize="small" />
-        </IconButton>
       </Box>
     </Dialog>
   );

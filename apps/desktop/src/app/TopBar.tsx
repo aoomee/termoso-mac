@@ -108,8 +108,8 @@ export function TopBar() {
         display: "flex",
         alignItems: "center",
         alignSelf: "center",
-        height: 30,
-        px: 1.5,
+        height: 28,
+        px: 1.25,
         mx: 0.25,
         maxWidth: 220,
         flexShrink: 0,
@@ -141,8 +141,8 @@ export function TopBar() {
         height: sizes.topbar,
         flexShrink: 0,
         bgcolor: "surface.lowest",
-        pl: IS_MAC ? `${MAC_TRAFFIC_LIGHTS_WIDTH}px` : 1.5,
-        pr: IS_MAC ? 1.75 : 1.25,
+        pl: IS_MAC ? `${MAC_TRAFFIC_LIGHTS_WIDTH}px` : 1.25,
+        pr: IS_MAC ? 1.5 : 1,
         userSelect: "none",
       }}
     >
@@ -270,7 +270,7 @@ export function TopBar() {
           <Tooltip title={tr("New tab")}>
             <IconButton
               onClick={goToNewTab}
-              sx={{ width: 30, height: 30, borderRadius: "999px" }}
+              sx={{ width: 28, height: 28, borderRadius: "999px" }}
               aria-label={tr("New tab")}
             >
               <AddRoundedIcon fontSize="small" />
@@ -321,8 +321,8 @@ function PaneTools({ tab }: { tab: TerminalTab }) {
         <IconButton
           onClick={() => toggleSidePanel()}
           sx={{
-            width: 30,
-            height: 30,
+            width: 28,
+            height: 28,
             borderRadius: "999px",
             ...(sidePanel ? { color: "text.primary", bgcolor: "action.selected" } : undefined),
           }}
@@ -747,9 +747,9 @@ function TopTab({
           alignItems: "center",
           alignSelf: "center",
           gap: 0.625,
-          height: 30,
-          pl: 1.5,
-          pr: onClose ? 0.75 : 1.5,
+          height: 28,
+          pl: 1.375,
+          pr: onClose ? 0.625 : 1.375,
           mx: 0.25,
           // Chrome-style: every tab shrinks evenly as more open, the label
           // truncates, and the close button always stays inside the tab.

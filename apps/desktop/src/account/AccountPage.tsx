@@ -567,7 +567,7 @@ export function AccountPage() {
 
   return (
     <PageBody>
-      <Stack spacing={2} sx={{ width: "100%", maxWidth: 680, mx: "auto" }}>
+      <Stack spacing={1.5} sx={{ width: "100%", maxWidth: 660, mx: "auto" }}>
         {status.isPending ? (
           <Loading />
         ) : (

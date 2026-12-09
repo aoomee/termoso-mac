@@ -57,8 +57,8 @@ export function TeamBlock() {
       sx={(t) => ({
         display: "inline-flex",
         alignItems: "center",
-        height: 30,
-        p: "3px",
+        height: 28,
+        p: "2px",
         gap: "2px",
         borderRadius: "999px",
         bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
@@ -171,8 +171,8 @@ function AccountAvatar() {
           aria-label={tr("Account")}
           sx={{
             position: "relative",
-            width: 24,
-            height: 24,
+            width: 22,
+            height: 22,
             borderRadius: "999px",
             display: "grid",
             placeItems: "center",
@@ -182,9 +182,9 @@ function AccountAvatar() {
           }}
         >
           {account ? (
-            <Box sx={{ width: 22, height: 22, borderRadius: "999px", overflow: "hidden" }}>
+            <Box sx={{ width: 20, height: 20, borderRadius: "999px", overflow: "hidden" }}>
               <PersonAvatar
-                size={22}
+                size={20}
                 kind="account"
                 label={initialsOf(account.displayName, account.email)}
                 userId={account.userId}
@@ -362,8 +362,8 @@ function TeamButton() {
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            height: 24,
-            minWidth: 24,
+            height: 22,
+            minWidth: 22,
             px: stack.length > 0 ? 0.5 : 0,
             gap: 0.375,
             borderRadius: "999px",

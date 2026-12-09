@@ -88,11 +88,11 @@ export function SshIdPage() {
         <Box
           sx={{
             width: "100%",
-            maxWidth: 680,
+            maxWidth: 660,
             mx: "auto",
             display: "flex",
             flexDirection: "column",
-            gap: 2,
+            gap: 1.5,
           }}
         >
           {!v.signedIn ? (
