@@ -34,7 +34,7 @@ export function AuthLayout() {
         >
           <Logo size={26} />
         </Box>
-        <Stack direction="row" spacing={0.5} alignItems="center">
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
           <LanguageToggle />
           <ThemeToggle />
         </Stack>
