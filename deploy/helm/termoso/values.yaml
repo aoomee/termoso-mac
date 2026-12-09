@@ -3,7 +3,7 @@
 # existing Secret named by `existingSecret`).
 
 image:
-  repository: ghcr.io/termoso/termoso-server
+  repository: ghcr.io/aoomee/termoso-server
   # Defaults to the chart's appVersion.
   tag: ""
   pullPolicy: IfNotPresent
@@ -17,6 +17,8 @@ config:
   TERMOSO_SERVER_NAME: Termoso
   TERMOSO_ADMIN_EMAILS: you@example.com
   TERMOSO_TRUST_PROXY: "true"
+  TERMOSO_DOCS: "false"
+  TERMOSO_MIN_CLIENT_VERSION: "0.12.1"
   TERMOSO_LOG: info,sqlx=warn
   TERMOSO_LOG_FORMAT: json
   TERMOSO_WEBAUTHN__RP_ID: termoso.example.com

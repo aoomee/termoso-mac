@@ -12,7 +12,7 @@ After=termoso-postgres.service termoso-redis.service termoso-rustfs.service
 
 [Container]
 ContainerName=termoso-api
-Image=ghcr.io/rep0rtdev/termoso-server:latest
+Image=ghcr.io/aoomee/termoso-server:latest
 # Uncomment to let `podman auto-update` pull new images and restart the unit.
 #AutoUpdate=registry
 Network=termoso.network
