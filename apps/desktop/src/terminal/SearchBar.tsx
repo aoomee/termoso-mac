@@ -180,12 +180,12 @@ function SearchToggle({
         sx={{
           width: 26,
           height: 22,
-          borderRadius: 1,
+          borderRadius: "8px",
           fontSize: 11,
           fontWeight: 600,
           fontFamily: monoFontFamily,
           color: on ? "primary.main" : "text.secondary",
-          bgcolor: on ? "rgba(43,184,132,0.18)" : "transparent",
+          bgcolor: on ? "rgba(0, 113, 227, 0.14)" : "transparent",
         }}
       >
         {children}

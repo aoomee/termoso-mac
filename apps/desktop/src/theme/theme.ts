@@ -90,7 +90,7 @@ export const sizes = {
   row: 40,
   tile: 40,
   tileSmall: 32,
-  sidebar: 196,
+  sidebar: 160,
   panel: 360,
   topbar: 44,
 } as const;
@@ -210,6 +210,12 @@ export const theme = createTheme({
     overline: { letterSpacing: "0.04em", fontWeight: 600, fontSize: "0.6875rem" },
   },
   components: {
+    MuiButtonBase: {
+      defaultProps: {
+        disableRipple: true,
+        disableTouchRipple: true,
+      },
+    },
     MuiTypography: {
       styleOverrides: {
         // An inline `<span>` cannot clip, so an ellipsised line must lay out as a block.
@@ -228,11 +234,18 @@ export const theme = createTheme({
       defaultProps: { disableElevation: true, size: "small" },
       styleOverrides: {
         root: ({ theme: t }) => ({
+          boxSizing: "border-box",
           borderRadius: 999,
           minHeight: sizes.control,
+          paddingBlock: 0,
           paddingInline: 12,
           gap: 6,
-          transition: "background-color 140ms, box-shadow 140ms, border-color 140ms",
+          lineHeight: 1.2,
+          transition:
+            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1), opacity 140ms ease",
+          "&:active:not(.Mui-disabled)": {
+            transform: "scale(0.98)",
+          },
           "& .MuiButton-startIcon": { marginRight: 0, marginLeft: -2 },
           "& .MuiButton-endIcon": { marginLeft: 0, marginRight: -4 },
           "& .MuiButton-startIcon > *:nth-of-type(1), & .MuiButton-endIcon > *:nth-of-type(1)": {
@@ -250,6 +263,9 @@ export const theme = createTheme({
                   backgroundColor: t.vars.palette.surface.highest,
                   borderColor: t.vars.palette.border.basic,
                 },
+                "&:active:not(.Mui-disabled)": {
+                  backgroundColor: t.vars.palette.action.selected,
+                },
                 "&.Mui-disabled": {
                   backgroundColor: t.vars.palette.action.disabledBackground,
                   borderColor: "transparent",
@@ -263,11 +279,12 @@ export const theme = createTheme({
           borderRadius: 999,
           boxShadow: "0 2px 8px rgba(0, 113, 227, 0.22)",
           "&:hover": { boxShadow: "0 4px 12px rgba(0, 113, 227, 0.28)" },
+          "&:active:not(.Mui-disabled)": { boxShadow: "0 1px 4px rgba(0, 113, 227, 0.22)" },
           "&.Mui-disabled": { boxShadow: "none" },
         },
-        sizeSmall: { minHeight: sizes.control, paddingInline: 12 },
-        sizeMedium: { minHeight: 36, paddingInline: 16 },
-        sizeLarge: { minHeight: 40, paddingInline: 20, fontSize: "0.875rem" },
+        sizeSmall: { height: sizes.control, minHeight: sizes.control, paddingBlock: 0, paddingInline: 12 },
+        sizeMedium: { height: 36, minHeight: 36, paddingBlock: 0, paddingInline: 16 },
+        sizeLarge: { height: 40, minHeight: 40, paddingBlock: 0, paddingInline: 20, fontSize: "0.875rem" },
         outlined: ({ theme: t }) => ({
           borderColor: t.vars.palette.border.basic,
           color: t.vars.palette.text.primary,
@@ -275,10 +292,14 @@ export const theme = createTheme({
             borderColor: t.vars.palette.border.strong,
             backgroundColor: t.vars.palette.action.hover,
           },
+          "&:active:not(.Mui-disabled)": {
+            backgroundColor: t.vars.palette.action.selected,
+          },
         }),
         text: ({ theme: t }) => ({
           color: t.vars.palette.text.primary,
           "&:hover": { backgroundColor: t.vars.palette.action.hover },
+          "&:active:not(.Mui-disabled)": { backgroundColor: t.vars.palette.action.selected },
         }),
       },
     },
@@ -288,9 +309,15 @@ export const theme = createTheme({
         root: ({ theme: t }) => ({
           borderRadius: 999,
           color: t.vars.palette.text.secondary,
+          transition:
+            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1)",
           "&:hover": {
             backgroundColor: t.vars.palette.action.hover,
             color: t.vars.palette.text.primary,
+          },
+          "&:active:not(.Mui-disabled)": {
+            backgroundColor: t.vars.palette.action.selected,
+            transform: "scale(0.94)",
           },
         }),
         sizeSmall: { width: sizes.control, height: sizes.control, padding: 0 },
@@ -305,10 +332,13 @@ export const theme = createTheme({
     MuiToggleButtonGroup: {
       styleOverrides: {
         root: ({ theme: t }) => ({
+          boxSizing: "border-box",
+          height: sizes.control,
+          alignItems: "center",
           backgroundColor: t.vars.palette.surface.high,
           border: `1px solid ${t.vars.palette.border.light}`,
           borderRadius: 999,
-          padding: 3,
+          padding: 2,
           gap: 2,
         }),
       },
@@ -319,11 +349,14 @@ export const theme = createTheme({
         root: ({ theme: t }) => ({
           border: 0,
           borderRadius: "999px !important",
+          height: sizes.control - 6,
           minHeight: sizes.control - 6,
           padding: "0 10px",
           color: t.vars.palette.text.secondary,
           textTransform: "none",
           fontWeight: 500,
+          transition:
+            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
           "&.Mui-selected": {
             backgroundColor: t.vars.palette.surface.base,
             color: t.vars.palette.text.primary,
@@ -370,8 +403,9 @@ export const theme = createTheme({
           borderRadius: 14,
           backgroundColor: t.vars.palette.surface.base,
           fontSize: "0.875rem",
-          transition: "background-color 140ms, box-shadow 140ms",
-          "&.MuiInputBase-multiline": { borderRadius: 16 },
+          transition:
+            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
+          "&.MuiInputBase-multiline": { borderRadius: 14, padding: "8.5px 12px" },
           "& .MuiOutlinedInput-notchedOutline": {
             borderColor: t.vars.palette.border.basic,
           },
@@ -392,7 +426,7 @@ export const theme = createTheme({
         input: {
           paddingBlock: 8.5,
           paddingInline: 12,
-          "&.MuiInputBase-inputMultiline": { paddingInline: 0 },
+          "&.MuiInputBase-inputMultiline": { padding: 0 },
         },
       },
     },
@@ -428,6 +462,8 @@ export const theme = createTheme({
           fontSize: "0.875rem",
           paddingInline: 10,
           gap: 10,
+          transition: "background-color 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms ease",
+          "&:active": { backgroundColor: t.vars.palette.action.selected },
           "& .MuiListItemIcon-root": { minWidth: 0, color: t.vars.palette.text.secondary },
           "&.Mui-selected": {
             backgroundColor: t.vars.palette.action.selected,
@@ -517,6 +553,9 @@ export const theme = createTheme({
           borderRadius: 12,
           paddingBlock: 5,
           marginBottom: 3,
+          transition:
+            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
+          "&:active": { backgroundColor: t.vars.palette.action.selected },
           "&:last-child": { marginBottom: 0 },
           "&.Mui-selected": {
             backgroundColor: t.vars.palette.surface.highest,

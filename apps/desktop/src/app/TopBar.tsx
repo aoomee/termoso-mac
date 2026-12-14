@@ -170,7 +170,13 @@ export function TopBar() {
                   e.stopPropagation();
                   setVaultMenu(e.currentTarget);
                 }}
-                sx={{ width: 22, height: 22, borderRadius: "999px", mr: -0.5, color: "inherit" }}
+                sx={{
+                  width: 20,
+                  height: 20,
+                  borderRadius: "999px",
+                  mr: -0.25,
+                  color: "inherit",
+                }}
               >
                 <ExpandMoreRoundedIcon
                   sx={{
@@ -743,13 +749,14 @@ function TopTab({
         }}
         {...drag}
         sx={(t) => ({
+          boxSizing: "border-box",
           display: "flex",
           alignItems: "center",
           alignSelf: "center",
           gap: 0.625,
           height: 28,
-          pl: 1.375,
-          pr: onClose ? 0.625 : 1.375,
+          pl: 1.25,
+          pr: trailing || onClose ? 0.625 : 1.25,
           mx: 0.25,
           // Chrome-style: every tab shrinks evenly as more open, the label
           // truncates, and the close button always stays inside the tab.
@@ -757,9 +764,12 @@ function TopTab({
           minWidth: fluid ? (active ? 84 : 52) : 0,
           maxWidth: 220,
           borderRadius: "999px",
+          border: 1,
+          borderColor: active ? "border.light" : "transparent",
           cursor: "default",
           opacity: faded ? 0.4 : 1,
-          transition: "background-color 140ms, color 140ms, box-shadow 140ms",
+          transition:
+            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1)",
           boxShadow:
             dropSide === "before"
               ? "-2px 0 0 0 var(--mui-palette-primary-main)"
@@ -768,7 +778,7 @@ function TopTab({
                 : dropSide === "into"
                   ? "inset 0 0 0 1.5px var(--mui-palette-primary-main)"
                   : active
-                    ? "0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--mui-palette-border-light)"
+                    ? "0 1px 3px rgba(15, 23, 42, 0.06)"
                     : "none",
           bgcolor:
             dropSide === "into"
@@ -796,7 +806,7 @@ function TopTab({
           <Typography
             variant="body2"
             noWrap
-            sx={{ fontWeight: 500, flex: "1 1 auto", minWidth: 0 }}
+            sx={{ fontWeight: 500, lineHeight: 1.2, flex: "1 1 auto", minWidth: 0 }}
           >
             {label}
           </Typography>

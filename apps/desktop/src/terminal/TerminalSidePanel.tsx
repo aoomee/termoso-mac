@@ -118,10 +118,12 @@ export function TerminalSidePanel({ tab }: { tab: TerminalTab }) {
                   sx={{
                     width: 32,
                     height: 32,
-                    borderRadius: 1.5,
+                    borderRadius: "10px",
                     color: active ? "primary.main" : "text.secondary",
-                    bgcolor: active ? "rgba(43,184,132,0.18)" : "transparent",
-                    "&:hover": { bgcolor: active ? "rgba(43,184,132,0.26)" : "surface.highest" },
+                    bgcolor: active ? "rgba(0, 113, 227, 0.14)" : "transparent",
+                    "&:hover": {
+                      bgcolor: active ? "rgba(0, 113, 227, 0.22)" : "surface.highest",
+                    },
                     "& svg": { fontSize: 18 },
                   }}
                 >
@@ -135,7 +137,7 @@ export function TerminalSidePanel({ tab }: { tab: TerminalTab }) {
             size="small"
             onClick={() => setSidePanel(null)}
             aria-label={tr("Close panel")}
-            sx={{ width: 32, height: 32, borderRadius: 1.5, color: "text.secondary" }}
+            sx={{ width: 32, height: 32, borderRadius: "10px", color: "text.secondary" }}
           >
             <CloseRoundedIcon sx={{ fontSize: 18 }} />
           </IconButton>

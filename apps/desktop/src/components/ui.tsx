@@ -50,7 +50,7 @@ function sxList(sx?: SxProps<Theme>): readonly SxItem[] {
 export type TileTone = "accent" | "neutral" | "info" | "warning" | "danger" | "purple";
 
 const toneColor: Record<TileTone, { fg: string; bg: string }> = {
-  accent: { fg: "primary.main", bg: "rgba(43,184,132,0.18)" },
+  accent: { fg: "primary.main", bg: "rgba(0, 113, 227, 0.14)" },
   info: { fg: "secondary.main", bg: "rgba(90,169,230,0.18)" },
   warning: { fg: "warning.main", bg: "rgba(248,170,75,0.18)" },
   danger: { fg: "error.main", bg: "rgba(242,94,97,0.18)" },
@@ -579,11 +579,14 @@ export function SplitButton({
     <>
       <Box
         sx={{
+          boxSizing: "border-box",
           display: "inline-flex",
           alignItems: "stretch",
           height: sizes.control,
           borderRadius: "999px",
           overflow: "hidden",
+          transition:
+            "border-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
           ...(contained
             ? {
                 boxShadow: "0 2px 8px rgba(0, 113, 227, 0.22)",
@@ -593,7 +596,6 @@ export function SplitButton({
                 border: 1,
                 borderColor: "border.light",
                 boxShadow: "0 1px 2px rgba(15, 23, 42, 0.04)",
-                transition: "border-color 140ms",
                 "&:hover": { borderColor: "border.basic" },
               }),
         }}
@@ -608,13 +610,15 @@ export function SplitButton({
             borderRadius: 0,
             minHeight: 0,
             height: "100%",
+            py: 0,
             boxShadow: "none",
+            "&:active:not(.Mui-disabled)": { transform: "none" },
             "&:hover": {
               boxShadow: "none",
               ...(contained ? {} : { bgcolor: "surface.highest" }),
             },
-            pl: 1.75,
-            pr: 1.5,
+            pl: 1.5,
+            pr: 1.25,
           }}
         >
           {label}
@@ -639,13 +643,15 @@ export function SplitButton({
             borderRadius: 0,
             minHeight: 0,
             height: "100%",
+            py: 0,
             boxShadow: "none",
+            "&:active:not(.Mui-disabled)": { transform: "none" },
             "&:hover": {
               boxShadow: "none",
               ...(contained ? {} : { bgcolor: "surface.highest" }),
             },
             px: 0.75,
-            minWidth: 32,
+            minWidth: 30,
           }}
         >
           <KeyboardArrowDownRoundedIcon fontSize="small" />

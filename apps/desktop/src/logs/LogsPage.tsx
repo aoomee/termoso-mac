@@ -362,7 +362,7 @@ export function Viewer({
       />
       <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
         {body.isPending || settings.isPending ? (
-          <Box sx={{ flex: 1 }}>
+          <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
             {log.cached ? (
               <Loading />
             ) : (
@@ -376,14 +376,14 @@ export function Viewer({
             )}
           </Box>
         ) : body.error ? (
-          <Box sx={{ flex: 1 }}>
+          <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
             <EmptyState
               title={tr("Could not read recording")}
               description={errorMessage(body.error)}
             />
           </Box>
         ) : settings.error ? (
-          <Box sx={{ flex: 1 }}>
+          <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
             <EmptyState
               title={tr("Settings unavailable")}
               description={errorMessage(settings.error)}
@@ -695,7 +695,7 @@ export function LogsPage() {
                 description={errorMessage(logs.error)}
               />
             ) : list.length === 0 ? (
-              <Stack spacing={3}>
+              <Stack spacing={3} sx={{ flex: 1 }}>
                 <EmptyState
                   icon={isTeam ? <GroupsRoundedIcon /> : <ArticleRoundedIcon />}
                   title={isTeam ? tr("No team recordings yet") : tr("No recordings")}

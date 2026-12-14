@@ -52,7 +52,7 @@ const items: Item[] = [
   { id: "logs", label: msg("Logs"), icon: <ArticleRoundedIcon fontSize="small" /> },
 ];
 
-export function Sidebar() {
+export function Sidebar({ width = sizes.sidebar }: { width?: number }) {
   const section = useNav((s) => s.section);
   const settingsOpen = useNav((s) => s.settingsOpen);
   const sftp = useTerminal((s) => isSftpTab(s.activeTabId));
@@ -63,7 +63,7 @@ export function Sidebar() {
     <Box
       component="nav"
       sx={{
-        width: sizes.sidebar,
+        width,
         flexShrink: 0,
         display: "flex",
         flexDirection: "column",
@@ -135,7 +135,9 @@ export function Sidebar() {
             <FooterIcon account={account} />
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
-                {account?.account ? account.account.email : tr("Local vault")}
+                {account?.account
+                  ? account.account.displayName?.trim() || account.account.email
+                  : tr("Local vault")}
               </Typography>
               <Typography
                 variant="caption"
@@ -172,7 +174,8 @@ function NavItem({
         height: 34,
         px: 1.5,
         borderRadius: "999px",
-        transition: "background-color 140ms, box-shadow 140ms, color 140ms",
+        transition:
+          "background-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1)",
         "&.Mui-selected": {
           bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
           boxShadow:
@@ -231,7 +234,7 @@ function footerLine(a: AccountStatus | undefined, version: string | undefined): 
     case "error":
       return tr("{v} · sync error", { v });
     case "idle":
-      return `${v} · ${a.sync.realtime ? "live" : "synced"}`;
+      return `${v} · ${a.sync.realtime ? tr("live") : tr("Synced")}`;
   }
 }
 

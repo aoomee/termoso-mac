@@ -133,6 +133,7 @@ export function AppMenuButton() {
         onClick={(e) => setAnchor(e.currentTarget)}
         sx={{
           all: "unset",
+          boxSizing: "border-box",
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
@@ -141,11 +142,16 @@ export function AppMenuButton() {
           borderRadius: "999px",
           color: "text.secondary",
           cursor: "pointer",
-          transition: "background-color 140ms, color 140ms",
+          transition:
+            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1)",
           "& svg": { pointerEvents: "none" },
           "&:hover, &[aria-expanded='true']": {
             bgcolor: "action.hover",
             color: "text.primary",
+          },
+          "&:active": {
+            bgcolor: "action.selected",
+            transform: "scale(0.94)",
           },
         }}
         aria-expanded={anchor ? "true" : "false"}

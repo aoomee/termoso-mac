@@ -55,6 +55,7 @@ export function TeamBlock() {
   return (
     <Box
       sx={(t) => ({
+        boxSizing: "border-box",
         display: "inline-flex",
         alignItems: "center",
         height: 28,
@@ -164,7 +165,11 @@ function AccountAvatar() {
   return (
     <>
       <Tooltip
-        title={account && data ? `${account.email} · ${syncLine(data)}` : tr("Not signed in")}
+        title={
+          account && data
+            ? `${account.displayName?.trim() || account.email} · ${syncLine(data)}`
+            : tr("Not signed in")
+        }
       >
         <ButtonBase
           onClick={(e) => setAnchor(e.currentTarget)}

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import { Sidebar } from "./Sidebar";
@@ -47,7 +47,25 @@ import { startDeepLinks } from "./deepLinks";
 import { startNotifications } from "./notifications";
 import { startTray } from "./tray";
 import { tr } from "@/i18n";
+import { sizes } from "@/theme/theme";
 import { usePermsSync } from "@/team/perms";
+
+const SIDEBAR_WIDTH_KEY = "termoso.sidebarWidth";
+const SIDEBAR_MIN = 132;
+const SIDEBAR_MAX = 260;
+
+function readSidebarWidth(): number {
+  try {
+    const raw = window.localStorage.getItem(SIDEBAR_WIDTH_KEY);
+    if (raw) {
+      const n = Number(raw);
+      if (Number.isFinite(n)) return Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, Math.round(n)));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return sizes.sidebar;
+}
 
 /** Report user input to Rust for the inactivity timer, at most once per interval. */
 const ACTIVITY_INTERVAL_MS = 15_000;
@@ -113,6 +131,55 @@ function UnlockedShell() {
   const serial = isSerialTab(activeTabId);
   const account = useAccount();
   const settings = useSettings();
+  const [sidebarWidth, setSidebarWidth] = useState<number>(readSidebarWidth);
+  const [resizingSidebar, setResizingSidebar] = useState(false);
+
+  const startSidebarResize = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      const startX = e.clientX;
+      const startWidth = sidebarWidth;
+      let latest = startWidth;
+      setResizingSidebar(true);
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+
+      const onMove = (ev: PointerEvent) => {
+        latest = Math.min(
+          SIDEBAR_MAX,
+          Math.max(SIDEBAR_MIN, Math.round(startWidth + (ev.clientX - startX))),
+        );
+        setSidebarWidth(latest);
+      };
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        setResizingSidebar(false);
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+        try {
+          window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(latest));
+        } catch {
+          // ignore storage errors
+        }
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    },
+    [sidebarWidth],
+  );
+
+  const resetSidebarWidth = useCallback(() => {
+    setSidebarWidth(sizes.sidebar);
+    try {
+      window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(sizes.sidebar));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   useSyncNotices();
   useCloudSyncEvents();
@@ -157,8 +224,42 @@ function UnlockedShell() {
       }}
     >
       <TopBar />
-      <Box sx={{ flex: 1, minHeight: 0, display: "flex", px: 1, pb: 1, gap: 1 }}>
-        {(home || sftp) && <Sidebar />}
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex", px: 1, pb: 1 }}>
+        {(home || sftp) && (
+          <>
+            <Sidebar width={sidebarWidth} />
+            <Box
+              role="separator"
+              aria-orientation="vertical"
+              onPointerDown={startSidebarResize}
+              onDoubleClick={resetSidebarWidth}
+              sx={{
+                width: 10,
+                mx: "-1px",
+                flexShrink: 0,
+                cursor: "col-resize",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                userSelect: "none",
+                touchAction: "none",
+                "&::after": {
+                  content: '""',
+                  width: 2,
+                  height: resizingSidebar ? "calc(100% - 28px)" : 32,
+                  borderRadius: 999,
+                  bgcolor: resizingSidebar ? "primary.main" : "transparent",
+                  transition:
+                    "background-color 180ms cubic-bezier(0.2, 0, 0, 1), height 180ms cubic-bezier(0.2, 0, 0, 1)",
+                },
+                "&:hover::after": {
+                  bgcolor: resizingSidebar ? "primary.main" : "border.strong",
+                  height: resizingSidebar ? "calc(100% - 28px)" : 52,
+                },
+              }}
+            />
+          </>
+        )}
         <Box
           sx={{
             flex: 1,

@@ -210,7 +210,7 @@ export function NewTabPage() {
                     selected={i === active}
                     data-row={i}
                     onClick={() => connect(h)}
-                    sx={{ borderRadius: 1.5, gap: 1.25 }}
+                    sx={{ borderRadius: "12px", gap: 1.25 }}
                   >
                     <HostAvatar host={h} size={sizes.tileSmall} />
                     <ListItemText primary={h.label} secondary={hostTarget(h)} slotProps={rowText} />
@@ -220,7 +220,7 @@ export function NewTabPage() {
                   <ListItemButton
                     selected={active === matches.length}
                     onClick={() => openQuick(quick)}
-                    sx={{ borderRadius: 1.5, gap: 1.25 }}
+                    sx={{ borderRadius: "12px", gap: 1.25 }}
                   >
                     <IconTile size={sizes.tileSmall} tone="accent">
                       <BoltRoundedIcon />

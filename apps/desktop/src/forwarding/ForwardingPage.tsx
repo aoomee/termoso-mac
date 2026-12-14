@@ -405,7 +405,17 @@ export function ForwardingPage() {
           {readOnly && <ViewOnlyChip sx={{ ml: 1 }} />}
         </Toolbar>
 
-        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 2 }}>
+        <Box
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            px: 3,
+            py: 2,
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
           {loading ? (
             <Loading />
           ) : loadError ? (
@@ -420,7 +430,7 @@ export function ForwardingPage() {
               action={
                 vaultId && (
                   <Button
-                    variant="tonal"
+                    variant="contained"
                     startIcon={<AddRoundedIcon />}
                     onClick={() => openWizard()}
                   >

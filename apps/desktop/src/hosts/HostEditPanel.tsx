@@ -672,15 +672,21 @@ function HostEditor({
                 display: "flex",
                 alignItems: "center",
                 gap: 1.25,
-                minHeight: sizes.control,
+                minHeight: sizes.input,
                 px: 1.5,
-                py: 0.5,
-                borderRadius: 1.5,
+                py: 0.75,
+                bgcolor: "surface.base",
+                borderRadius: "14px",
                 border: 1,
                 borderColor: "border.basic",
                 cursor: "pointer",
+                transition:
+                  "border-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
                 "&:hover": { borderColor: "border.strong" },
-                "&:focus-visible": { borderColor: "primary.main" },
+                "&:focus-visible": {
+                  borderColor: "primary.main",
+                  boxShadow: "0 0 0 3px var(--mui-palette-action-focus)",
+                },
               }}
             >
               <LabelOutlinedIcon fontSize="small" sx={{ color: "text.secondary" }} />
@@ -698,7 +704,7 @@ function HostEditor({
                         px: 1,
                         height: 22,
                         lineHeight: "22px",
-                        borderRadius: 1,
+                        borderRadius: "999px",
                         bgcolor: "surface.highest",
                         fontSize: 12,
                         fontWeight: 500,
@@ -1473,9 +1479,7 @@ function PortTitle({
 }) {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-      <Typography variant="subtitle2">
-        {name} {tr("on")}
-      </Typography>
+      <Typography variant="subtitle2">{tr("{name} port", { name })}</Typography>
       <TextField
         type="number"
         size="small"
@@ -1485,11 +1489,10 @@ function PortTitle({
         aria-label={tr("{name} port", { name })}
         slotProps={{
           htmlInput: { min: 1, max: 65535, sx: { textAlign: "center", px: 0.5 } },
-          input: { sx: { fontFamily: monoFontFamily, height: 28 } },
+          input: { sx: { fontFamily: monoFontFamily, height: 28, borderRadius: "999px" } },
         }}
         sx={{ width: 72 }}
       />
-      <Typography variant="subtitle2">{tr("port")}</Typography>
     </Box>
   );
 }
@@ -1502,7 +1505,7 @@ function AddSectionButton({ label, onClick }: { label: string; onClick: () => vo
       size="large"
       startIcon={<AddCircleOutlineRoundedIcon />}
       onClick={onClick}
-      sx={{ borderRadius: 2, height: 44 }}
+      sx={{ borderRadius: "999px", height: 40 }}
     >
       {label}
     </Button>
