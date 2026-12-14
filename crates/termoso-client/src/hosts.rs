@@ -710,11 +710,9 @@ fn last_connections(store: &Store) -> Result<HashMap<Uuid, DateTime<Utc>>> {
 }
 
 pub fn cards(store: &Store, vault_id: Option<Uuid>) -> Result<Vec<HostCard>> {
-    let hosts: Vec<Entity<Host>> = store.list(vault_id)?;
     let recent = last_connections(store)?;
-    let mut out = Vec::with_capacity(hosts.len());
-    for h in hosts {
-        let r = store.resolve_host(h.id)?;
+    let mut out = store.map_resolved_hosts(vault_id, |r| {
+        let h = &r.host;
         let telnet_only = is_telnet_only(&h.data);
         let webdav_only = is_webdav_only(&h.data);
         let s3_only = is_s3_only(&h.data);
@@ -764,7 +762,7 @@ pub fn cards(store: &Store, vault_id: Option<Uuid>) -> Result<Vec<HostCard>> {
         } else {
             "ssh"
         };
-        out.push(HostCard {
+        HostCard {
             id: h.id,
             vault_id: h.vault_id,
             label: h.data.label.clone(),
@@ -789,8 +787,8 @@ pub fn cards(store: &Store, vault_id: Option<Uuid>) -> Result<Vec<HostCard>> {
             last_connected: recent.get(&h.id).copied(),
             cloud_provider: h.data.cloud_instance_type.clone(),
             dirty: h.dirty,
-        });
-    }
+        }
+    })?;
     out.sort_by(|a, b| {
         a.sort_order
             .cmp(&b.sort_order)

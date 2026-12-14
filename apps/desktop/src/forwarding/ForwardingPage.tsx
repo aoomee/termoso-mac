@@ -1,3 +1,4 @@
+import { useTerminal } from "@/terminal/store";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import {
   Box,
@@ -44,7 +45,7 @@ import { useSnackbar } from "@/components/Snackbar";
 import * as ipc from "@/ipc/commands";
 import { keys, useHosts, usePfRules, useSaveSettings, useSettings, useVaults } from "@/ipc/hooks";
 import { openCollaboration, useActiveVault, ViewOnlyChip } from "@/app/vault";
-import { useForwardRequests } from "@/app/navigation";
+import { isHomeTab, useNav, useForwardRequests } from "@/app/navigation";
 import {
   errorMessage,
   type HostsView,
@@ -157,7 +158,10 @@ export function ForwardingPage() {
     };
   }, [qc]);
 
-  const anyLive = (rules.data ?? []).some((r) => r.runtime.state !== "stopped");
+  const homeVisible = useTerminal((s) => isHomeTab(s.activeTabId));
+  const selected = useNav((s) => s.section === "forwarding");
+  const anyLive =
+    homeVisible && selected && (rules.data ?? []).some((r) => r.runtime.state !== "stopped");
   useEffect(() => {
     if (!anyLive) return;
     const timer = setInterval(() => {

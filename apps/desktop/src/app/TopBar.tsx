@@ -127,8 +127,8 @@ export function TopBar() {
       </Typography>
     </Box>
   );
-  const [newWorkspaceOver, mountNewWorkspaceDrop] = useHostDropNewWorkspace();
   const vault = useActiveVault();
+  const [newWorkspaceOver, mountNewWorkspaceDrop] = useHostDropNewWorkspace(vault.data?.id ?? null);
   const [vaultMenu, setVaultMenu] = useState<HTMLElement | null>(null);
   const multiVault = vault.vaults.length > 1;
 
@@ -197,7 +197,9 @@ export function TopBar() {
         icon={<FolderCopyRoundedIcon sx={{ fontSize: 16 }} />}
         label={sftpCount > 0 ? tr("SFTP ({sftpCount})", { sftpCount }) : "SFTP"}
       />
-      {tabs.length > 0 && <Divider orientation="vertical" sx={{ height: 16, alignSelf: "center", mx: 0.5 }} />}
+      {tabs.length > 0 && (
+        <Divider orientation="vertical" sx={{ height: 16, alignSelf: "center", mx: 0.5 }} />
+      )}
       <Box
         data-tauri-drag-region
         // A pane dragged out of a split and dropped on free space becomes its own tab.
@@ -286,7 +288,9 @@ export function TopBar() {
       </Box>
       {active && <PaneTools tab={active} />}
       <Box sx={{ display: "flex", alignItems: "center", pl: 0.75 }}>
-        {active && <Divider orientation="vertical" sx={{ height: 16, alignSelf: "center", mr: 0.75 }} />}
+        {active && (
+          <Divider orientation="vertical" sx={{ height: 16, alignSelf: "center", mr: 0.75 }} />
+        )}
         <TeamBlock />
       </Box>
       {!IS_MAC && <WindowControls />}
@@ -672,11 +676,12 @@ interface DragHandlers {
  * workspace. Bound directly because WebKitGTK delivers the drag events to the
  * icon inside the button, where React's delegated handlers never saw them.
  */
-function useHostDropNewWorkspace() {
+function useHostDropNewWorkspace(vaultId: Uuid | null) {
   const [over, setOver] = useState(false);
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const snackbar = useSnackbar();
-  const hostCards = useHosts(null).data;
+  // Host drags originate in the active vault. Share its query with HostsPage.
+  const hostCards = useHosts(vaultId, vaultId !== null).data;
   useEffect(() => {
     if (!el) return;
     const hosts = (e: globalThis.DragEvent) =>
@@ -768,7 +773,8 @@ function TopTab({
           borderColor: active ? "border.light" : "transparent",
           cursor: "default",
           opacity: faded ? 0.4 : 1,
-          transition: "background-color 90ms ease-out, color 90ms ease-out, border-color 90ms ease-out",
+          transition:
+            "background-color 90ms ease-out, color 90ms ease-out, border-color 90ms ease-out",
           boxShadow:
             dropSide === "before"
               ? "-2px 0 0 0 var(--mui-palette-primary-main)"

@@ -3,6 +3,7 @@
 use chrono::{DateTime, Utc};
 use rusqlite::{OptionalExtension, params};
 use serde::de::DeserializeOwned;
+use std::collections::HashMap;
 use termoso_crypto::aead::{self, Aad};
 use termoso_proto::entities::SyncEntity;
 use termoso_proto::entities::is_known_kind;
@@ -133,6 +134,40 @@ fn into_row(
         updated_at: parse_time(&t.8)?,
         dirty: t.9,
     })
+}
+
+// Scoped to one vault and one listing. Never cache resolved credentials.
+struct HostIndex {
+    groups: HashMap<Uuid, Group>,
+    tags: HashMap<Uuid, String>,
+    links: HashMap<Uuid, Vec<Uuid>>,
+}
+
+impl HostIndex {
+    fn load(store: &Store, vault: Uuid) -> Result<Self> {
+        let groups = store
+            .list::<Group>(Some(vault))?
+            .into_iter()
+            .map(|g| (g.id, g.data))
+            .collect();
+        let tags = store
+            .list::<Tag>(Some(vault))?
+            .into_iter()
+            .map(|t| (t.id, t.data.label))
+            .collect();
+        let mut links = HashMap::<Uuid, Vec<Uuid>>::new();
+        for link in store.list::<TagHost>(Some(vault))? {
+            links
+                .entry(link.data.host_id)
+                .or_default()
+                .push(link.data.tag_id);
+        }
+        Ok(Self {
+            groups,
+            tags,
+            links,
+        })
+    }
 }
 
 impl Store {
@@ -382,6 +417,20 @@ impl Store {
         .transpose()
     }
 
+    /// Count live credentials without reading encrypted payloads or sorting rows.
+    pub fn credential_count(&self, vault_id: Uuid) -> Result<usize> {
+        let conn = self.conn();
+        let mut query = conn.prepare_cached(
+            "SELECT COUNT(*) FROM entities WHERE vault_id = ?1 AND deleted = 0 AND kind = ?2",
+        )?;
+        let id = vault_id.to_string();
+        let mut count = 0usize;
+        for kind in termoso_proto::entities::CREDENTIAL_KINDS {
+            count += query.query_row(params![id, kind], |row| row.get::<_, i64>(0))? as usize;
+        }
+        Ok(count)
+    }
+
     /// Raw rows matching a filter.
     pub fn rows(&self, filter: &EntityFilter) -> Result<Vec<EntityRow>> {
         let mut sql = format!("{SELECT} WHERE 1 = 1");
@@ -564,9 +613,35 @@ impl Store {
     /// [`Self::resolve_host`] for a host the caller expects in `vault_id`.
     pub fn resolve_host_in(&self, host_id: Uuid, vault_id: Option<Uuid>) -> Result<ResolvedHost> {
         let host = self.require_host_in(host_id, vault_id)?;
-        let vault = host.vault_id;
-        let groups: Vec<Entity<Group>> = self.list(Some(vault))?;
+        let index = HostIndex::load(self, host.vault_id)?;
+        self.resolve_indexed(host, &index)
+    }
 
+    /// Build display rows without decrypting all groups and tags for every host.
+    /// Each resolved host is consumed immediately, with no cross-request cache.
+    pub fn map_resolved_hosts<T>(
+        &self,
+        vault_id: Option<Uuid>,
+        mut map: impl FnMut(ResolvedHost) -> T,
+    ) -> Result<Vec<T>> {
+        let hosts = self.list::<Host>(vault_id)?;
+        let mut out = Vec::with_capacity(hosts.len());
+        let mut indices = HashMap::new();
+        for host in hosts {
+            let index = match indices.entry(host.vault_id) {
+                std::collections::hash_map::Entry::Occupied(e) => e.into_mut(),
+                std::collections::hash_map::Entry::Vacant(e) => {
+                    e.insert(HostIndex::load(self, host.vault_id)?)
+                }
+            };
+            out.push(map(self.resolve_indexed(host, index)?));
+        }
+        Ok(out)
+    }
+
+    fn resolve_indexed(&self, host: Entity<Host>, index: &HostIndex) -> Result<ResolvedHost> {
+        let vault = host.vault_id;
+        let host_id = host.id;
         // Walk the group chain root-ward collecting configs.
         let mut group_path = Vec::new();
         let mut chain_ssh: Vec<Uuid> = Vec::new();
@@ -578,17 +653,17 @@ impl Store {
             if hops > 64 {
                 break;
             }
-            let Some(g) = groups.iter().find(|g| g.id == gid) else {
+            let Some(g) = index.groups.get(&gid) else {
                 break;
             };
-            group_path.push(g.data.label.clone());
-            if let Some(c) = g.data.ssh_config_id {
+            group_path.push(g.label.clone());
+            if let Some(c) = g.ssh_config_id {
                 chain_ssh.push(c);
             }
-            if let Some(c) = g.data.telnet_config_id {
+            if let Some(c) = g.telnet_config_id {
                 chain_telnet.push(c);
             }
-            cursor = g.data.parent_id;
+            cursor = g.parent_id;
         }
         group_path.reverse();
 
@@ -698,20 +773,12 @@ impl Store {
             }
         }
 
-        let tag_links: Vec<Entity<TagHost>> = self.list(Some(vault))?;
-        let tags_all: Vec<Entity<Tag>> = self.list(Some(vault))?;
         let mut tags: Vec<String> = host
             .data
             .tag_ids
             .iter()
-            .chain(
-                tag_links
-                    .iter()
-                    .filter(|l| l.data.host_id == host_id)
-                    .map(|l| &l.data.tag_id),
-            )
-            .filter_map(|tid| tags_all.iter().find(|t| t.id == *tid))
-            .map(|t| t.data.label.clone())
+            .chain(index.links.get(&host_id).into_iter().flatten())
+            .filter_map(|tid| index.tags.get(tid).cloned())
             .collect();
         tags.sort();
         tags.dedup();
@@ -1103,6 +1170,146 @@ mod tests {
         )
         .unwrap();
         v
+    }
+
+    #[test]
+    fn host_index_is_scoped_to_vault_and_listing() {
+        let s = store();
+        let local = s.local_vault().unwrap().id;
+        let personal = personal_vault(&s);
+        let group = s
+            .insert(
+                local,
+                &Group {
+                    label: "A".into(),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        let tag = s
+            .insert(
+                local,
+                &Tag {
+                    label: "B".into(),
+                    color: None,
+                },
+            )
+            .unwrap();
+        let linked = s
+            .insert(
+                local,
+                &Tag {
+                    label: "C".into(),
+                    color: None,
+                },
+            )
+            .unwrap();
+        for v in [local, personal] {
+            let id = s
+                .insert(
+                    v,
+                    &Host {
+                        group_id: Some(group),
+                        tag_ids: vec![tag, tag],
+                        ..Default::default()
+                    },
+                )
+                .unwrap();
+            s.insert(
+                v,
+                &TagHost {
+                    host_id: id,
+                    tag_id: linked,
+                },
+            )
+            .unwrap();
+        }
+        let rows = s
+            .map_resolved_hosts(None, |r| (r.host.vault_id, r.group_path, r.tags))
+            .unwrap();
+        assert_eq!(rows.len(), 2);
+        for (v, path, tags) in rows {
+            if v == local {
+                assert_eq!(path, vec!["A"]);
+                assert_eq!(tags, vec!["B", "C"]);
+            } else {
+                assert!(path.is_empty() && tags.is_empty());
+            }
+        }
+        s.delete(tag).unwrap();
+        assert_eq!(
+            s.map_resolved_hosts(Some(local), |r| r.tags).unwrap(),
+            vec![vec!["C"]]
+        );
+    }
+
+    #[test]
+    #[ignore = "manual performance comparison with per-host resolution"]
+    fn host_listing_benchmark() {
+        let s = store();
+        let v = s.local_vault().unwrap().id;
+        for g in 0..20 {
+            let group = s
+                .insert(
+                    v,
+                    &Group {
+                        label: format!("Group {g}"),
+                        ..Default::default()
+                    },
+                )
+                .unwrap();
+            let tag = s
+                .insert(
+                    v,
+                    &Tag {
+                        label: format!("Tag {g}"),
+                        color: None,
+                    },
+                )
+                .unwrap();
+            for h in 0..10 {
+                s.insert(
+                    v,
+                    &Host {
+                        label: format!("Host {h}"),
+                        group_id: Some(group),
+                        tag_ids: vec![tag],
+                        ..Default::default()
+                    },
+                )
+                .unwrap();
+            }
+        }
+        let project = |r: ResolvedHost| (r.host.id, r.group_path, r.tags);
+        for _ in 0..5 {
+            let start = std::time::Instant::now();
+            let old: Vec<_> = s
+                .list::<Host>(Some(v))
+                .unwrap()
+                .into_iter()
+                .map(|h| project(s.resolve_host(h.id).unwrap()))
+                .collect();
+            let single = start.elapsed();
+            let start = std::time::Instant::now();
+            let new = s.map_resolved_hosts(Some(v), project).unwrap();
+            eprintln!("per-host {single:?}, batch {:?}", start.elapsed());
+            assert_eq!(old, new);
+        }
+    }
+
+    #[test]
+    fn credential_counts_exclude_deleted_other_kinds_and_other_vaults() {
+        let s = store();
+        let v = personal_vault(&s);
+        let key = Uuid::new_v4();
+        s.put_raw(v, "ssh_key", key, &()).unwrap();
+        s.put_raw(v, "identity", Uuid::new_v4(), &()).unwrap();
+        s.put_raw(v, "host", Uuid::new_v4(), &()).unwrap();
+        s.put_raw(s.local_vault().unwrap().id, "identity", Uuid::new_v4(), &())
+            .unwrap();
+        assert_eq!(s.credential_count(v).unwrap(), 2);
+        s.delete(key).unwrap();
+        assert_eq!(s.credential_count(v).unwrap(), 1);
     }
 
     #[test]

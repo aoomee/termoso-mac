@@ -10,6 +10,21 @@ export default defineConfig({
   build: {
     target: ["es2022", "chrome110", "safari16"],
     sourcemap: false,
+    // Avoid a separate webview protocol request per shared MUI icon.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "mui",
+              test: /node_modules\/(@mui|@emotion)\//,
+              minShareCount: 2,
+              includeDependenciesRecursively: true,
+            },
+          ],
+        },
+      },
+    },
     outDir: "dist",
     emptyOutDir: true,
   },

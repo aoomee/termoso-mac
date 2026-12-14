@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { deferredView } from "@/components/deferredView";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { HostsPage } from "@/hosts/HostsPage";
-import { SettingsDialog } from "@/settings/SettingsPage";
-import { SftpPage } from "@/sftp/SftpPage";
-import { ForwardingPage } from "@/forwarding/ForwardingPage";
-import { SnippetsPage } from "@/snippets/SnippetsPage";
-import { KeychainPage } from "@/keychain/KeychainPage";
-import { KnownHostsPage } from "@/knownhosts/KnownHostsPage";
-import { LogsPage } from "@/logs/LogsPage";
 import { PromptHost } from "@/prompts/PromptHost";
 import { TerminalWorkspace } from "@/terminal/TerminalWorkspace";
 import { TerminalOverlays } from "@/terminal/TerminalOverlays";
@@ -24,7 +24,7 @@ import { dropAllSftp, startSftpEvents } from "@/sftp/store";
 import { startUpdateEvents } from "@/update/store";
 import { UpdateBanner } from "@/update/UpdateBanner";
 import {
-  useAccount,
+  useAccountCard,
   useCloudSyncEvents,
   useSettings,
   useSyncNotices,
@@ -46,17 +46,76 @@ import {
   useNav,
   type Section,
 } from "./navigation";
-import { NewTabPage } from "./NewTabPage";
-import { SerialPage } from "@/hosts/SerialPage";
 import { startCommands } from "./commands";
 import { applyShortcutOverrides } from "./shortcuts";
 import { CommandPalette } from "./CommandPalette";
 import { startDeepLinks } from "./deepLinks";
 import { startNotifications } from "./notifications";
 import { startTray } from "./tray";
-import { tr } from "@/i18n";
+import { tr, useLanguage } from "@/i18n";
 import { sizes } from "@/theme/theme";
 import { usePermsSync } from "@/team/perms";
+import { SnippetsPage } from "@/snippets/SnippetsPage";
+
+const ForwardingPage = deferredView(() =>
+  import("@/forwarding/ForwardingPage").then((m) => m.ForwardingPage),
+);
+const KeychainPage = deferredView(() =>
+  import("@/keychain/KeychainPage").then((m) => m.KeychainPage),
+);
+const KnownHostsPage = deferredView(() =>
+  import("@/knownhosts/KnownHostsPage").then((m) => m.KnownHostsPage),
+);
+const LogsPage = deferredView(() => import("@/logs/LogsPage").then((m) => m.LogsPage));
+const SettingsDialog = deferredView(() =>
+  import("@/settings/SettingsPage").then((m) => m.SettingsDialog),
+);
+const SftpPage = deferredView(() => import("@/sftp/SftpPage").then((m) => m.SftpPage));
+const NewTabPage = deferredView(() => import("./NewTabPage").then((m) => m.NewTabPage));
+const SerialPage = deferredView(() => import("@/hosts/SerialPage").then((m) => m.SerialPage));
+
+const sections = {
+  hosts: HostsPage,
+  forwarding: ForwardingPage,
+  snippets: SnippetsPage,
+  keychain: KeychainPage,
+  knownHosts: KnownHostsPage,
+  logs: LogsPage,
+} satisfies Record<Section, React.ComponentType>;
+const sectionIds = Object.keys(sections) as Section[];
+
+// Only the old and new slots subscribe to a change of visibility. Keep the
+// page instance (forms, scroll position) and still propagate language changes.
+const PageContent = memo(function PageContent({ Page }: { Page: React.ComponentType }) {
+  useLanguage();
+  return <Page />;
+});
+
+function PageSlot({ id }: { id: Section | "sftp" }) {
+  const selected = useNav((s) => s.section === id);
+  const visible =
+    useTerminal((s) => (id === "sftp" ? isSftpTab(s.activeTabId) : isHomeTab(s.activeTabId))) &&
+    (id === "sftp" || selected);
+  const [visited, setVisited] = useState(visible);
+  if (!visited && !visible) return null;
+  if (!visited) setVisited(true);
+  return (
+    <Box
+      sx={{ flex: 1, minHeight: 0, display: visible ? "flex" : "none", flexDirection: "column" }}
+    >
+      <PageContent Page={id === "sftp" ? SftpPage : sections[id]} />
+    </Box>
+  );
+}
+
+// Keep the Dialog mounted after first use so its close animation can finish.
+function SettingsHost() {
+  const open = useNav((s) => s.settingsOpen);
+  const [visited, setVisited] = useState(open);
+  if (!visited && !open) return null;
+  if (!visited) setVisited(true);
+  return <SettingsDialog />;
+}
 
 const SIDEBAR_WIDTH_KEY = "termoso.sidebarWidth";
 const SIDEBAR_MIN = 132;
@@ -129,7 +188,6 @@ export function AppShell() {
 }
 
 function UnlockedShell() {
-  const section = useNav((s) => s.section);
   const queryClient = useQueryClient();
   const tabs = useTerminal((s) => s.tabs);
   const activeTabId = useTerminal((s) => s.activeTabId);
@@ -137,24 +195,10 @@ function UnlockedShell() {
   const sftp = isSftpTab(activeTabId);
   const newTab = isNewTab(activeTabId);
   const serial = isSerialTab(activeTabId);
-  const account = useAccount();
+  const account = useAccountCard();
   const settings = useSettings();
   const [sidebarWidth, setSidebarWidth] = useState<number>(readSidebarWidth);
   const [resizingSidebar, setResizingSidebar] = useState(false);
-  const [visitedSections, setVisitedSections] = useState<Section[]>(() => [section]);
-  useEffect(() => {
-    if (!home) return;
-    setVisitedSections((prev) => (prev.includes(section) ? prev : [...prev, section]));
-  }, [home, section]);
-  const mountedSections =
-    home && !visitedSections.includes(section) ? [...visitedSections, section] : visitedSections;
-
-  const [visitedSftp, setVisitedSftp] = useState(sftp);
-  useEffect(() => {
-    if (sftp) setVisitedSftp(true);
-  }, [sftp]);
-  const mountSftp = sftp || visitedSftp;
-
   const startSidebarResize = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       e.preventDefault();
@@ -223,10 +267,10 @@ function UnlockedShell() {
     if (settings.data) applyShortcutOverrides(settings.data.shortcuts);
   }, [settings.data]);
 
-  if (account.isPending || settings.isPending) {
+  if (settings.isPending || (!settings.data?.welcomeSeen && account.isPending)) {
     return <Box sx={{ height: "100%", bgcolor: "surface.lowest" }} />;
   }
-  if (settings.data && account.data && !account.data.account && !settings.data.welcomeSeen) {
+  if (settings.data && account.data === null && !settings.data.welcomeSeen) {
     return (
       <>
         <WelcomeScreen settings={settings.data} />
@@ -311,108 +355,21 @@ function UnlockedShell() {
               <TerminalWorkspace tabId={t.id} />
             </Box>
           ))}
-          {mountSftp && (
-            <Box
-              sx={{
-                flex: 1,
-                minHeight: 0,
-                display: sftp ? "flex" : "none",
-                flexDirection: "column",
-              }}
-            >
-              <SftpPage />
-            </Box>
-          )}
+          <PageSlot id="sftp" />
+
           {newTab && <NewTabPage />}
           {serial && <SerialPage />}
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              display: home ? "flex" : "none",
-              flexDirection: "column",
-            }}
-          >
-            {mountedSections.includes("hosts") && (
-              <Box
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  display: section === "hosts" ? "flex" : "none",
-                  flexDirection: "column",
-                }}
-              >
-                <HostsPage />
-              </Box>
-            )}
-            {mountedSections.includes("forwarding") && (
-              <Box
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  display: section === "forwarding" ? "flex" : "none",
-                  flexDirection: "column",
-                }}
-              >
-                <ForwardingPage />
-              </Box>
-            )}
-            {mountedSections.includes("snippets") && (
-              <Box
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  display: section === "snippets" ? "flex" : "none",
-                  flexDirection: "column",
-                }}
-              >
-                <SnippetsPage />
-              </Box>
-            )}
-            {mountedSections.includes("keychain") && (
-              <Box
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  display: section === "keychain" ? "flex" : "none",
-                  flexDirection: "column",
-                }}
-              >
-                <KeychainPage />
-              </Box>
-            )}
-            {mountedSections.includes("knownHosts") && (
-              <Box
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  display: section === "knownHosts" ? "flex" : "none",
-                  flexDirection: "column",
-                }}
-              >
-                <KnownHostsPage />
-              </Box>
-            )}
-            {mountedSections.includes("logs") && (
-              <Box
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  display: section === "logs" ? "flex" : "none",
-                  flexDirection: "column",
-                }}
-              >
-                <LogsPage />
-              </Box>
-            )}
-          </Box>
+
+          {sectionIds.map((id) => (
+            <PageSlot key={id} id={id} />
+          ))}
         </Box>
       </Box>
       <TerminalOverlays />
       <PaneLayer />
       <DockPreviewLayer />
       <CommandPalette />
-      <SettingsDialog />
+      <SettingsHost />
       <PromptHost />
       <RecoveryPrompt />
     </Box>

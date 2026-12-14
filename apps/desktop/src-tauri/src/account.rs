@@ -13,11 +13,10 @@ use termoso_core::account::{
     self as core, LoginFlow, LoginStep, ReauthFlow, ReauthStep, RegisterInput,
 };
 use termoso_core::api::ApiClient;
-use termoso_core::store::{EntityFilter, LocalVault, StoredAccount};
+use termoso_core::store::{LocalVault, Store, StoredAccount};
 use termoso_core::sync::{SyncEngine, SyncEvent, SyncOptions, SyncReport};
 use termoso_proto::account::ServerInfo;
 use termoso_proto::auth::{Device, MfaCredential, MfaMethod, SsoResult};
-use termoso_proto::entities::is_credential_kind;
 use termoso_proto::vault::VaultMember;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
@@ -252,7 +251,6 @@ impl Engine {
 struct Inner {
     api: Option<Arc<ApiClient>>,
     flow: Option<LoginFlow>,
-    pending: Option<LoginOutcome>,
     reauth: Option<ReauthFlow>,
     sso: Option<SsoFlow>,
     engine: Option<Engine>,
@@ -261,6 +259,9 @@ struct Inner {
 #[derive(Default)]
 pub struct AccountRuntime {
     inner: tokio::sync::Mutex<Inner>,
+    // UI reads only this snapshot, never the network-bound login flow.
+    pending: Mutex<Option<LoginOutcome>>,
+    resume_cancel: Mutex<CancellationToken>,
     /// Serialises SSO polls: the server hands a terminal result out once, so
     /// two concurrent polls must not both go to the network.
     sso_poll: tokio::sync::Mutex<()>,
@@ -268,6 +269,21 @@ pub struct AccountRuntime {
 }
 
 impl AccountRuntime {
+    fn set_pending(&self, value: Option<LoginOutcome>) {
+        *self.pending.lock().expect("pending login poisoned") = value;
+    }
+
+    fn resume_token(&self) -> CancellationToken {
+        self.resume_cancel
+            .lock()
+            .expect("resume token poisoned")
+            .clone()
+    }
+
+    fn cancel_resume(&self) {
+        std::mem::take(&mut *self.resume_cancel.lock().expect("resume token poisoned")).cancel();
+    }
+
     pub fn sync_status(&self) -> SyncStatus {
         self.status.lock().expect("sync status poisoned").clone()
     }
@@ -319,15 +335,7 @@ fn local_credentials(state: &AppState) -> Result<usize> {
     let Some(vault) = state.store()?.personal_vault()? else {
         return Ok(0);
     };
-    Ok(state
-        .store()?
-        .rows(&EntityFilter {
-            vault_id: Some(vault.id),
-            ..EntityFilter::default()
-        })?
-        .iter()
-        .filter(|r| is_credential_kind(&r.kind))
-        .count())
+    Ok(state.store()?.credential_count(vault.id)?)
 }
 
 fn outcome(step: &LoginStep) -> LoginOutcome {
@@ -383,7 +391,12 @@ pub fn status(state: &AppState, pending: Option<LoginOutcome>) -> Result<Account
 
 pub async fn current<R: Runtime>(app: &AppHandle<R>) -> Result<AccountStatus> {
     let state = app.state::<AppState>();
-    let pending = state.account.inner.lock().await.pending.clone();
+    let pending = state
+        .account
+        .pending
+        .lock()
+        .expect("pending login poisoned")
+        .clone();
     status(&state, pending)
 }
 
@@ -396,15 +409,15 @@ pub async fn server_info(url: &str) -> Result<ServerInfo> {
 
 pub async fn login<R: Runtime>(app: &AppHandle<R>, form: LoginForm) -> Result<LoginOutcome> {
     let state = app.state::<AppState>();
-    if state.store()?.account()?.is_some() {
-        return Err(DesktopError::invalid("already signed in"));
-    }
     if form.password.is_empty() {
         return Err(DesktopError::invalid("password is required"));
     }
     let server_url = normalize_url(&form.server_url)?;
     let device = device(&state)?;
     let mut inner = state.account.inner.lock().await;
+    if state.store()?.account()?.is_some() {
+        return Err(DesktopError::invalid("already signed in"));
+    }
     let (api, sso_session) = if form.sso {
         take_sso_session(&mut inner, &server_url, &form.email)?
     } else {
@@ -631,12 +644,12 @@ async fn finish_step<R: Runtime>(
     match step {
         LoginStep::Done(_) => {
             inner.flow = None;
-            inner.pending = None;
+            state.account.set_pending(None);
             start_engine(app, state, inner)?;
         }
         _ => {
             inner.flow = Some(flow);
-            inner.pending = Some(out.clone());
+            state.account.set_pending(Some(out.clone()));
         }
     }
     Ok(out)
@@ -711,7 +724,7 @@ pub async fn cancel_login<R: Runtime>(app: &AppHandle<R>) -> Result<()> {
     let state = app.state::<AppState>();
     let mut inner = state.account.inner.lock().await;
     inner.flow = None;
-    inner.pending = None;
+    state.account.set_pending(None);
     inner.sso = None;
     if state.store()?.account()?.is_none() {
         inner.api = None;
@@ -721,9 +734,6 @@ pub async fn cancel_login<R: Runtime>(app: &AppHandle<R>) -> Result<()> {
 
 pub async fn register<R: Runtime>(app: &AppHandle<R>, form: RegisterForm) -> Result<Registered> {
     let state = app.state::<AppState>();
-    if state.store()?.account()?.is_some() {
-        return Err(DesktopError::invalid("already signed in"));
-    }
     if form.password.chars().count() < 12 {
         return Err(DesktopError::invalid(
             "password must be at least 12 characters",
@@ -732,6 +742,9 @@ pub async fn register<R: Runtime>(app: &AppHandle<R>, form: RegisterForm) -> Res
     let server_url = normalize_url(&form.server_url)?;
     let device = device(&state)?;
     let mut inner = state.account.inner.lock().await;
+    if state.store()?.account()?.is_some() {
+        return Err(DesktopError::invalid("already signed in"));
+    }
     let (api, sso_session) = if form.sso {
         take_sso_session(&mut inner, &server_url, &form.email)?
     } else {
@@ -764,7 +777,7 @@ pub async fn register<R: Runtime>(app: &AppHandle<R>, form: RegisterForm) -> Res
     let registered = attempt?;
     inner.api = Some(api);
     inner.flow = None;
-    inner.pending = None;
+    state.account.set_pending(None);
     start_engine(app, &state, &mut inner)?;
     let phrase: Zeroizing<String> = registered.recovery_phrase;
     Ok(Registered {
@@ -775,29 +788,40 @@ pub async fn register<R: Runtime>(app: &AppHandle<R>, form: RegisterForm) -> Res
 
 /// Restore the persisted session at startup and start syncing. Offline
 /// servers are not an error: the engine will retry in the background.
-pub async fn resume<R: Runtime>(app: &AppHandle<R>) -> Result<Option<AccountCard>> {
+pub async fn resume<R: Runtime>(
+    app: &AppHandle<R>,
+    opened: &std::sync::Weak<Store>,
+) -> Result<Option<AccountCard>> {
     let state = app.state::<AppState>();
+    let cancel = state.account.resume_token();
+    // core::resume writes the profile and vaults *inside* its future. Serialize
+    // it with session changes, but let lock/logout interrupt a slow server.
+    let mut inner = state.account.inner.lock().await;
     let store = state.store()?;
+    if cancel.is_cancelled()
+        || state.lock.locking.load(std::sync::atomic::Ordering::SeqCst)
+        || !opened.ptr_eq(&Arc::downgrade(&store))
+        || inner.api.is_some()
+    {
+        return Ok(None);
+    }
     let Some(stored) = store.account()? else {
         return Ok(None);
     };
     let api = Arc::new(ApiClient::new(&stored.server_url)?);
-    // Do not hold `account.inner` across the network round-trip so startup
-    // `account_status` returns immediately from the local store instead of
-    // blocking the UI on server latency.
-    let resumed = core::resume(&api, &*store).await;
-    drop(store);
-    let mut inner = state.account.inner.lock().await;
-    let Ok(store) = state.store() else {
-        return Ok(None);
+    let resumed = tokio::select! {
+        biased;
+        _ = cancel.cancelled() => return Ok(None),
+        result = core::resume(&api, &store) => result,
     };
-    if store.account()?.is_none() {
+    if cancel.is_cancelled() || state.lock.locking.load(std::sync::atomic::Ordering::SeqCst) {
         return Ok(None);
     }
     match resumed {
         Ok(Some(signed)) => {
             inner.api = Some(api);
             start_engine(app, &state, &mut inner)?;
+            let _ = app.emit(SYNC_EVENT, SyncNotice::AccountChanged);
             Ok(Some(signed.account.into()))
         }
         Ok(None) => Ok(None),
@@ -807,6 +831,7 @@ pub async fn resume<R: Runtime>(app: &AppHandle<R>) -> Result<Option<AccountCard
                 s.state = SyncState::Error;
                 s.last_error = Some("session revoked by the server".into());
             });
+            let _ = app.emit(SYNC_EVENT, SyncNotice::SignedOut);
             Ok(None)
         }
         Err(e) => {
@@ -819,6 +844,12 @@ pub async fn resume<R: Runtime>(app: &AppHandle<R>) -> Result<Option<AccountCard
                 s.state = SyncState::Offline;
                 s.last_error = Some(e.to_string());
             });
+            let _ = app.emit(
+                SYNC_EVENT,
+                SyncNotice::Status {
+                    status: state.account.sync_status(),
+                },
+            );
             Ok(Some(stored.into()))
         }
     }
@@ -829,10 +860,11 @@ pub async fn resume<R: Runtime>(app: &AppHandle<R>) -> Result<Option<AccountCard
 /// and [`resume`] picks it up again after unlock.
 pub async fn suspend<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<AppState>();
+    state.account.cancel_resume();
     let mut inner = state.account.inner.lock().await;
     stop_engine(&mut inner).await;
     inner.flow = None;
-    inner.pending = None;
+    state.account.set_pending(None);
     inner.reauth = None;
     inner.sso = None;
     if let Some(api) = inner.api.take() {
@@ -844,10 +876,11 @@ pub async fn suspend<R: Runtime>(app: &AppHandle<R>) {
 
 pub async fn sign_out<R: Runtime>(app: &AppHandle<R>) -> Result<()> {
     let state = app.state::<AppState>();
+    state.account.cancel_resume();
     let mut inner = state.account.inner.lock().await;
     stop_engine(&mut inner).await;
     inner.flow = None;
-    inner.pending = None;
+    state.account.set_pending(None);
     inner.reauth = None;
     let api = match inner.api.take() {
         Some(api) => api,
@@ -1233,6 +1266,18 @@ pub async fn revoke_device<R: Runtime>(app: &AppHandle<R>, id: Uuid) -> Result<(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn status_snapshot_and_resume_cancel_do_not_wait_for_network() {
+        let runtime = AccountRuntime::default();
+        let token = runtime.resume_token();
+        let _busy = runtime.inner.lock().await;
+        runtime.set_pending(Some(LoginOutcome::MfaRequired { methods: vec![] }));
+        assert!(runtime.pending.try_lock().unwrap().is_some());
+        runtime.cancel_resume();
+        assert!(token.is_cancelled());
+        assert!(!runtime.resume_token().is_cancelled());
+    }
 
     #[test]
     fn url_normalisation() {

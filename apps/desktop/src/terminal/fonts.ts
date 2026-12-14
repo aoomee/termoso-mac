@@ -6,10 +6,14 @@
 import "@fontsource-variable/jetbrains-mono";
 import "./nerdfont.css";
 
-if (typeof window !== "undefined") {
-  window.setTimeout(() => {
-    void import("./fontsExtra");
-  }, 250);
+/** Only the font picker or a saved non-default bundled font needs these faces. */
+export function loadExtraFonts() {
+  void import("./fontsExtra").catch(() => console.warn("Optional terminal fonts unavailable"));
+}
+
+export function loadSelectedFont(name: string | null | undefined) {
+  const font = bundledFont(name);
+  if (font && font !== defaultFont) loadExtraFonts();
 }
 
 export interface TerminalFont {

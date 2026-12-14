@@ -11,6 +11,7 @@ export const WINDOW_RADIUS = 10;
 export function useWindowSquare(): boolean {
   const [square, setSquare] = useState(false);
   useEffect(() => {
+    if (IS_MAC) return;
     let alive = true;
     const refresh = () => {
       Promise.all([win.isMaximized(), win.isFullscreen()])

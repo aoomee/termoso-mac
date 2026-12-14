@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, MenuItem, TextField, Typography } from "@mui/material";
-import { bundledFont, bundledFonts, terminalFontStack } from "@/terminal/fonts";
+import { loadExtraFonts, bundledFont, bundledFonts, terminalFontStack } from "@/terminal/fonts";
 import { useTerminalTheme } from "@/terminal/useTerminalTheme";
 import { tr } from "@/i18n";
 
@@ -16,6 +16,7 @@ export function FontPicker({
   onChange: (name: string) => void;
   fullWidth?: boolean;
 }) {
+  useEffect(loadExtraFonts, []);
   const bundled = bundledFont(value);
   const [custom, setCustom] = useState(!bundled && value.trim() !== "");
   const selectValue = custom || !bundled ? CUSTOM : bundled.name;

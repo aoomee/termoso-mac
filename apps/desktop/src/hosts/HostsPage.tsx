@@ -1,3 +1,4 @@
+import { deferredView } from "@/components/deferredView";
 import {
   useCallback,
   useDeferredValue,
@@ -118,16 +119,10 @@ import { isSshConfigFile } from "@/app/deepLinks";
 import { HostGrid, hostTarget } from "./HostGrid";
 import { HostList } from "./HostList";
 import { useVaultPresence } from "./PresenceViews";
-import { HostEditPanel } from "./HostEditPanel";
 import { DeleteGroupDialog, GroupPanel } from "./GroupPanel";
 import { MoveCopyDialog, type MoveCopyRequest } from "./MoveCopyDialog";
 import { AddKeyToHostDialog } from "@/keychain/KeyDialogs";
-import { ImportDialog } from "./ImportDialog";
-import { CLOUD_PROVIDERS, CloudImportDialog } from "./CloudImportDialog";
-import { LanDiscoveryDialog } from "./LanDiscoveryDialog";
-import { TailnetImportDialog } from "./TailnetImportDialog";
-import { ExportCsvDialog } from "./ExportCsvDialog";
-import { TagManagerDialog } from "./TagManagerDialog";
+import { CLOUD_PROVIDERS } from "./cloud";
 import { TagsPopover } from "./TagsPopover";
 import { TeamSteps } from "@/team/TeamSteps";
 import { TagChip, tagColorMap } from "./TagChip";
@@ -146,6 +141,24 @@ import {
 } from "./links";
 import { focusFirstHostItem } from "./keyboardNav";
 import { tr, trn, msg } from "@/i18n";
+
+const CloudImportDialog = deferredView(() =>
+  import("./CloudImportDialog").then((m) => m.CloudImportDialog),
+);
+const HostEditPanel = deferredView(() => import("./HostEditPanel").then((m) => m.HostEditPanel));
+const ImportDialog = deferredView(() => import("./ImportDialog").then((m) => m.ImportDialog));
+const LanDiscoveryDialog = deferredView(() =>
+  import("./LanDiscoveryDialog").then((m) => m.LanDiscoveryDialog),
+);
+const TailnetImportDialog = deferredView(() =>
+  import("./TailnetImportDialog").then((m) => m.TailnetImportDialog),
+);
+const ExportCsvDialog = deferredView(() =>
+  import("./ExportCsvDialog").then((m) => m.ExportCsvDialog),
+);
+const TagManagerDialog = deferredView(() =>
+  import("./TagManagerDialog").then((m) => m.TagManagerDialog),
+);
 
 type Panel =
   | { mode: "closed" }
@@ -273,11 +286,11 @@ export function HostsPage() {
   const vault = useActiveVault();
   const vaultId = vault.data?.id ?? null;
   const readOnly = vault.readOnly;
-  const hosts = useHosts(vaultId);
-  const groups = useGroups(vaultId);
-  const tags = useTags(vaultId);
+  const hosts = useHosts(vaultId, vaultId !== null);
+  const groups = useGroups(vaultId, vaultId !== null);
+  const tags = useTags(vaultId, vaultId !== null);
   const presence = useVaultPresence(vaultId);
-  const cloudSyncGroups = useCloudSyncGroups(vaultId);
+  const cloudSyncGroups = useCloudSyncGroups(vaultId, vaultId !== null);
   const cloudSynced = useMemo(
     () => new Set((cloudSyncGroups.data ?? []).map((g) => g.groupId)),
     [cloudSyncGroups.data],
@@ -307,7 +320,7 @@ export function HostsPage() {
   const [moveCopy, setMoveCopy] = useState<MoveCopyRequest | null>(null);
   const [addKeyHost, setAddKeyHost] = useState<HostCard | null>(null);
   const [addKeyBusy, setAddKeyBusy] = useState(false);
-  const sshKeys = useSshKeys(vaultId);
+  const sshKeys = useSshKeys(vaultId, addKeyHost !== null && vaultId !== null);
   const [importOpen, setImportOpen] = useState(false);
   const [importFile, setImportFile] = useState<string | null>(null);
   useOpenFileRequests(isSshConfigFile, (path) => {
@@ -566,7 +579,7 @@ export function HostsPage() {
     () => (!liveLink && looksLikeTarget(search.trim()) ? parseQuickConnect(search) : null),
     [liveLink, search],
   );
-  const knownHosts = useKnownHosts();
+  const knownHosts = useKnownHosts(!!quickTarget && quickTarget.address.length >= 2);
   /** Hosts we already trust (known_hosts) but haven't saved, matching the typed address. */
   const knownSuggestions = useMemo(() => {
     if (!quickTarget || quickTarget.address.length < 2) return [];
@@ -915,7 +928,7 @@ export function HostsPage() {
   ];
 
   const selectedId = panel.mode === "edit" ? panel.id : null;
-  const loading = vault.isPending || hosts.isPending || groups.isPending;
+  const loading = vault.isPending || (vaultId !== null && (hosts.isPending || groups.isPending));
   const loadError = vault.error ?? hosts.error ?? groups.error;
   const collection = {
     groups: childGroups,
@@ -1458,7 +1471,7 @@ export function HostsPage() {
         />
       )}
 
-      {vaultId && (
+      {vaultId && importOpen && (
         <ImportDialog
           open={importOpen}
           initialFile={importFile}
@@ -1471,7 +1484,7 @@ export function HostsPage() {
         />
       )}
 
-      {vaultId && (
+      {vaultId && lanOpen && (
         <LanDiscoveryDialog
           open={lanOpen}
           vaultId={vaultId}
@@ -1479,7 +1492,7 @@ export function HostsPage() {
           onImported={clearSelection}
         />
       )}
-      {vaultId && (
+      {vaultId && tailnetOpen && (
         <TailnetImportDialog
           open={tailnetOpen}
           vaultId={vaultId}
@@ -1498,14 +1511,16 @@ export function HostsPage() {
         />
       )}
 
-      <ExportCsvDialog
-        open={exportOpen}
-        vault={vault.data ?? null}
-        hostCount={hosts.data?.length ?? 0}
-        onClose={() => setExportOpen(false)}
-      />
+      {exportOpen && (
+        <ExportCsvDialog
+          open={exportOpen}
+          vault={vault.data ?? null}
+          hostCount={hosts.data?.length ?? 0}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
 
-      <TagManagerDialog open={tagsOpen} vaultId={vaultId} onClose={() => setTagsOpen(false)} />
+      {tagsOpen && <TagManagerDialog open vaultId={vaultId} onClose={() => setTagsOpen(false)} />}
 
       {vaultId && (
         <MoveCopyDialog
@@ -1516,7 +1531,7 @@ export function HostsPage() {
         />
       )}
 
-      {addKeyHost && (
+      {addKeyHost && !sshKeys.isLoading && (
         <AddKeyToHostDialog
           open
           host={addKeyHost}

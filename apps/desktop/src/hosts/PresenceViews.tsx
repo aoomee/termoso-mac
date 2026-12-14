@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Box, Tooltip, Typography } from "@mui/material";
 import SensorsRoundedIcon from "@mui/icons-material/SensorsRounded";
 import { SectionCard } from "@/components/ui";
-import { useAccount, useTeamPresence, useVaults } from "@/ipc/hooks";
+import { useAccountCard, useTeamPresence, useVaults } from "@/ipc/hooks";
 import type { Uuid } from "@/ipc/types";
 import { initialsOf, PersonAvatar } from "@/team/PersonAvatar";
 import {
@@ -25,8 +25,8 @@ const EMPTY: ReadonlyMap<Uuid, HostViewer[]> = new Map();
  */
 export function useVaultPresence(vaultId: Uuid | null): ReadonlyMap<Uuid, HostViewer[]> {
   const vaults = useVaults();
-  const account = useAccount();
-  const me = account.data?.account?.userId ?? null;
+  const account = useAccountCard();
+  const me = account.data?.userId ?? null;
   const teamId = me === null ? null : (vaults.data?.find((v) => v.id === vaultId)?.team_id ?? null);
   const presence = useTeamPresence(teamId);
   return useMemo(

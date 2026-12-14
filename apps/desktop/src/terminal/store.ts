@@ -38,7 +38,7 @@ import { createStore, omit, useStore } from "@/lib/store";
 import { dismissControlHint, viewerJoined } from "./multiplayer";
 import { commandForEvent, tabDigit } from "@/app/shortcuts";
 import { primaryKey } from "@/app/keymap";
-import { terminalFontStack } from "./fonts";
+import { loadSelectedFont, terminalFontStack } from "./fonts";
 import {
   complete,
   mergePaths,
@@ -430,6 +430,7 @@ function applyTabLook(tabId: string) {
 
 export function applyTerminalSettings(settings: Settings) {
   currentSettings = settings;
+  loadSelectedFont(settings.terminalFontFamily);
   const s = terminalStore.get();
   for (const [id, rt] of runtimes) {
     rt.term.options.fontFamily = fontFamily(settings);

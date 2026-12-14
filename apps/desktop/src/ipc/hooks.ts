@@ -1,7 +1,9 @@
 import { useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as ipc from "./commands";
 import type {
+  AccountStatus,
+  SyncNotice,
   CloudSyncConfig,
   CloudSyncSecret,
   GroupForm,
@@ -108,12 +110,12 @@ export const useVaults = () => useQuery({ queryKey: keys.vaults, queryFn: ipc.va
 export const useDefaultVault = () =>
   useQuery({ queryKey: keys.defaultVault, queryFn: ipc.vaultDefault });
 
-export const useHosts = (vaultId: Uuid | null) =>
-  useQuery({ queryKey: keys.hosts(vaultId), queryFn: () => ipc.hostsList(vaultId) });
-export const useGroups = (vaultId: Uuid | null) =>
-  useQuery({ queryKey: keys.groups(vaultId), queryFn: () => ipc.groupsList(vaultId) });
-export const useTags = (vaultId: Uuid | null) =>
-  useQuery({ queryKey: keys.tags(vaultId), queryFn: () => ipc.tagsList(vaultId) });
+export const useHosts = (vaultId: Uuid | null, enabled = true) =>
+  useQuery({ enabled, queryKey: keys.hosts(vaultId), queryFn: () => ipc.hostsList(vaultId) });
+export const useGroups = (vaultId: Uuid | null, enabled = true) =>
+  useQuery({ enabled, queryKey: keys.groups(vaultId), queryFn: () => ipc.groupsList(vaultId) });
+export const useTags = (vaultId: Uuid | null, enabled = true) =>
+  useQuery({ enabled, queryKey: keys.tags(vaultId), queryFn: () => ipc.tagsList(vaultId) });
 
 export const useHostForm = (id: Uuid | null) =>
   useQuery({
@@ -141,8 +143,8 @@ export const useIdentities = (vaultId: Uuid | null) =>
     queryFn: () => ipc.identitiesList(vaultId),
   });
 
-export const useSshKeys = (vaultId: Uuid | null) =>
-  useQuery({ queryKey: keys.sshKeys(vaultId), queryFn: () => ipc.keysList(vaultId) });
+export const useSshKeys = (vaultId: Uuid | null, enabled = true) =>
+  useQuery({ enabled, queryKey: keys.sshKeys(vaultId), queryFn: () => ipc.keysList(vaultId) });
 
 export const useProxies = (vaultId: Uuid | null) =>
   useQuery({
@@ -288,8 +290,8 @@ export const useSnippets = (vaultId: Uuid | null) =>
   useQuery({ queryKey: keys.snippets(vaultId), queryFn: () => ipc.snippetsList(vaultId) });
 export const usePackages = (vaultId: Uuid | null) =>
   useQuery({ queryKey: keys.packages(vaultId), queryFn: () => ipc.snippetPackages(vaultId) });
-export const useKnownHosts = () =>
-  useQuery({ queryKey: keys.knownHosts, queryFn: ipc.knownHostsList });
+export const useKnownHosts = (enabled = true) =>
+  useQuery({ enabled, queryKey: keys.knownHosts, queryFn: ipc.knownHostsList });
 export const useHostKeyPins = (host: string, port: number) =>
   useQuery({
     queryKey: keys.hostKeyPins(host, port),
@@ -312,6 +314,15 @@ export const useBookmarks = (id: Uuid | null) =>
   });
 export const useAccount = () =>
   useQuery({ queryKey: keys.account, queryFn: ipc.accountStatus, staleTime: 5_000 });
+// The shell and presence badges do not depend on sync progress.
+const selectCard = (status: AccountStatus) => status.account;
+export const useAccountCard = () =>
+  useQuery({
+    queryKey: keys.account,
+    queryFn: ipc.accountStatus,
+    staleTime: 5_000,
+    select: selectCard,
+  });
 export const useDevices = (enabled: boolean) =>
   useQuery({ queryKey: keys.devices, queryFn: ipc.accountDevices, enabled });
 /** Members of a team vault; `null` (local / personal vault) asks nothing. */
@@ -373,6 +384,59 @@ export function useInvalidateTeam() {
   };
 }
 
+export function applySyncNotice(qc: QueryClient, n: SyncNotice) {
+  switch (n.kind) {
+    case "entitiesChanged":
+      void qc.invalidateQueries({ queryKey: keys.account, exact: true });
+      for (const k of [
+        "hosts",
+        "groups",
+        "tags",
+        "identities",
+        "sshKeys",
+        "hostForm",
+        "groupForm",
+        "inherited",
+        "pfRules",
+        "snippets",
+        "packages",
+        "knownHosts",
+        "proxies",
+        "hostChains",
+      ]) {
+        void qc.invalidateQueries({ queryKey: [k] });
+      }
+      break;
+    case "vaultsChanged":
+      void qc.invalidateQueries({ queryKey: keys.account });
+      void qc.invalidateQueries({ queryKey: keys.vaults });
+      break;
+    case "historyChanged":
+      void qc.invalidateQueries({ queryKey: keys.history });
+      break;
+    case "logsChanged":
+      void qc.invalidateQueries({ queryKey: keys.logs });
+      break;
+    case "presenceChanged":
+      void qc.invalidateQueries({ queryKey: keys.presence(n.teamId) });
+      break;
+    case "signedOut":
+    case "accountChanged":
+      void qc.invalidateQueries({ queryKey: keys.app });
+      void qc.invalidateQueries({ queryKey: keys.vaults });
+      void qc.invalidateQueries({ queryKey: keys.account });
+      void qc.invalidateQueries({ queryKey: ["presence"] });
+      break;
+    case "status":
+      // Never refetch the whole account subtree (teams, devices, keys...)
+      // for a progress event. Do not create a partial account on startup.
+      qc.setQueryData<AccountStatus>(keys.account, (previous) =>
+        previous ? { ...previous, sync: n.status } : undefined,
+      );
+      break;
+  }
+}
+
 /** Invalidates queries when Rust reports sync / account changes. */
 export function useSyncNotices() {
   const qc = useQueryClient();
@@ -380,50 +444,7 @@ export function useSyncNotices() {
     let active = true;
     const un = ipc.onSyncNotice((n) => {
       if (!active) return;
-      void qc.invalidateQueries({ queryKey: keys.account });
-      switch (n.kind) {
-        case "entitiesChanged":
-          for (const k of [
-            "hosts",
-            "groups",
-            "tags",
-            "identities",
-            "sshKeys",
-            "hostForm",
-            "groupForm",
-            "inherited",
-            "pfRules",
-            "snippets",
-            "packages",
-            "knownHosts",
-            "proxies",
-            "hostChains",
-          ]) {
-            void qc.invalidateQueries({ queryKey: [k] });
-          }
-          break;
-        case "vaultsChanged":
-          void qc.invalidateQueries({ queryKey: keys.vaults });
-          break;
-        case "historyChanged":
-          void qc.invalidateQueries({ queryKey: keys.history });
-          break;
-        case "logsChanged":
-          void qc.invalidateQueries({ queryKey: keys.logs });
-          break;
-        case "presenceChanged":
-          void qc.invalidateQueries({ queryKey: keys.presence(n.teamId) });
-          break;
-        case "signedOut":
-        case "accountChanged":
-          void qc.invalidateQueries({ queryKey: keys.app });
-          void qc.invalidateQueries({ queryKey: keys.vaults });
-          void qc.invalidateQueries({ queryKey: keys.account });
-          void qc.invalidateQueries({ queryKey: ["presence"] });
-          break;
-        case "status":
-          break;
-      }
+      applySyncNotice(qc, n);
     });
     return () => {
       active = false;
@@ -453,8 +474,12 @@ function useInvalidateVault() {
 
 // ───────────────────────────── cloud sync groups ─────────────────────────────
 
-export const useCloudSyncGroups = (vaultId: Uuid | null) =>
-  useQuery({ queryKey: keys.cloudSync(vaultId), queryFn: () => ipc.cloudSyncList(vaultId) });
+export const useCloudSyncGroups = (vaultId: Uuid | null, enabled = true) =>
+  useQuery({
+    enabled,
+    queryKey: keys.cloudSync(vaultId),
+    queryFn: () => ipc.cloudSyncList(vaultId),
+  });
 
 export function useSaveCloudSync() {
   const invalidate = useInvalidateVault();

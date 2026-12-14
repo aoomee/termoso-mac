@@ -80,6 +80,7 @@ pub fn run() {
     #[cfg(target_os = "linux")]
     linux_graphics::apply_workarounds();
 
+    let launched = std::time::Instant::now();
     let mut context = tauri::generate_context!();
     // WebKitGTK strips file:// URIs from HTML5 drops, so OS drops need the
     // native handler there; WebView2 needs it off for HTML5 drag-and-drop.
@@ -105,13 +106,15 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .setup(|app| {
+        .setup(move |app| {
+            let opening = std::time::Instant::now();
             let state = AppState::open().map_err(|e| {
                 tracing::error!(error = %e, "cannot open profile");
                 std::io::Error::other(e.to_string())
             })?;
             tracing::info!(
-                profile = %state.profile_dir.display(),
+                setup_ms = opening.duration_since(launched).as_millis() as u64,
+                open_ms = opening.elapsed().as_millis() as u64,
                 master = ?state.master_source(),
                 locked = state.is_locked(),
                 "profile opened"
@@ -519,11 +522,20 @@ pub(crate) async fn startup(app: tauri::AppHandle) {
         Ok(_) => {}
         Err(e) => tracing::warn!("log retention sweep failed: {e}"),
     }
+    let opened = std::sync::Arc::downgrade(&store);
     drop(store);
-    match account::resume(&app).await {
-        Ok(Some(a)) => tracing::info!(email = %a.email, "account session restored"),
+    match account::resume(&app, &opened).await {
+        Ok(Some(_)) => tracing::info!("account session restored"),
         Ok(None) => {}
         Err(e) => tracing::warn!("account resume failed: {e}"),
+    }
+    // A suspended startup must not bring services back after lock or re-open.
+    if state.lock.locking.load(std::sync::atomic::Ordering::SeqCst)
+        || !state
+            .store()
+            .is_ok_and(|s| opened.ptr_eq(&std::sync::Arc::downgrade(&s)))
+    {
+        return;
     }
     if settings.serve_ssh_agent {
         match agent_server::reconcile(&app).await {

@@ -99,7 +99,7 @@ export function TagsPopover({
 }) {
   const snackbar = useSnackbar();
   const open = anchor !== null;
-  const tags = useTags(open ? vaultId : null);
+  const tags = useTags(vaultId, open);
   const update = useUpdateTag();
   const remove = useDeleteTag();
   const create = useCreateTag();
