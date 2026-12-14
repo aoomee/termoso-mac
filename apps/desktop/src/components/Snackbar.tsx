@@ -120,8 +120,8 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
             gap: 1,
             backgroundColor:
               t.palette.mode === "dark"
-                ? `${t.vars.palette.surface.high} !important`
-                : `${t.vars.palette.surface.base} !important`,
+                ? "var(--mui-palette-surface-high) !important"
+                : "var(--mui-palette-surface-base) !important",
             color: "text.primary",
             border: 1,
             borderColor: t.palette.mode === "dark" ? "border.basic" : "border.light",
