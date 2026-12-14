@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { HostsPage } from "@/hosts/HostsPage";
@@ -55,8 +56,24 @@ import { startDeepLinks } from "./deepLinks";
 import { startNotifications } from "./notifications";
 import { startTray } from "./tray";
 import { tr } from "@/i18n";
+import { IS_MAC } from "@/lib/platform";
 import { sizes } from "@/theme/theme";
 import { usePermsSync } from "@/team/perms";
+
+let windowRevealed = false;
+function revealMainWindow() {
+  if (!IS_MAC || windowRevealed) return;
+  windowRevealed = true;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const win = getCurrentWindow();
+      void win
+        .show()
+        .then(() => win.setFocus())
+        .catch(() => undefined);
+    });
+  });
+}
 
 const SIDEBAR_WIDTH_KEY = "termoso.sidebarWidth";
 const SIDEBAR_MIN = 132;
@@ -120,6 +137,16 @@ export function AppShell() {
     };
   }, []);
   useActivityReporter(status.data?.passwordProtected === true && !status.data.locked);
+  useEffect(() => {
+    if (!IS_MAC || windowRevealed) return;
+    const timer = window.setTimeout(revealMainWindow, 600);
+    return () => window.clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (!status.isPending && (status.error || status.data?.locked)) {
+      revealMainWindow();
+    }
+  }, [status.isPending, status.error, status.data?.locked]);
 
   if (status.isPending) return <Box sx={{ height: "100%", bgcolor: "surface.lowest" }} />;
   if (status.error)
@@ -222,6 +249,12 @@ function UnlockedShell() {
   useEffect(() => {
     if (settings.data) applyShortcutOverrides(settings.data.shortcuts);
   }, [settings.data]);
+
+  useEffect(() => {
+    if (!account.isPending && !settings.isPending) {
+      revealMainWindow();
+    }
+  }, [account.isPending, settings.isPending]);
 
   if (account.isPending || settings.isPending) {
     return <Box sx={{ height: "100%", bgcolor: "surface.lowest" }} />;

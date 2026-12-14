@@ -777,12 +777,24 @@ pub async fn register<R: Runtime>(app: &AppHandle<R>, form: RegisterForm) -> Res
 /// servers are not an error: the engine will retry in the background.
 pub async fn resume<R: Runtime>(app: &AppHandle<R>) -> Result<Option<AccountCard>> {
     let state = app.state::<AppState>();
-    let Some(stored) = state.store()?.account()? else {
+    let store = state.store()?;
+    let Some(stored) = store.account()? else {
         return Ok(None);
     };
     let api = Arc::new(ApiClient::new(&stored.server_url)?);
+    // Do not hold `account.inner` across the network round-trip so startup
+    // `account_status` returns immediately from the local store instead of
+    // blocking the UI on server latency.
+    let resumed = core::resume(&api, &*store).await;
+    drop(store);
     let mut inner = state.account.inner.lock().await;
-    match core::resume(&api, &*state.store()?).await {
+    let Ok(store) = state.store() else {
+        return Ok(None);
+    };
+    if store.account()?.is_none() {
+        return Ok(None);
+    }
+    match resumed {
         Ok(Some(signed)) => {
             inner.api = Some(api);
             start_engine(app, &state, &mut inner)?;
@@ -790,7 +802,7 @@ pub async fn resume<R: Runtime>(app: &AppHandle<R>) -> Result<Option<AccountCard
         }
         Ok(None) => Ok(None),
         Err(e) if e.is_unauthorized() => {
-            core::sign_out_local(&api, &*state.store()?)?;
+            core::sign_out_local(&api, &*store)?;
             state.account.update_status(|s| {
                 s.state = SyncState::Error;
                 s.last_error = Some("session revoked by the server".into());
@@ -799,7 +811,7 @@ pub async fn resume<R: Runtime>(app: &AppHandle<R>) -> Result<Option<AccountCard
         }
         Err(e) => {
             // Offline: keep the stored token, run the engine so it reconnects.
-            let secrets = state.store()?.account_secrets()?;
+            let secrets = store.account_secrets()?;
             api.set_token(Some(secrets.token));
             inner.api = Some(api);
             start_engine(app, &state, &mut inner)?;
