@@ -39,7 +39,7 @@ export function App() {
     [],
   );
   return (
-    <ThemeProvider theme={theme} defaultMode="dark" modeStorageKey="termoso.theme" noSsr>
+    <ThemeProvider theme={theme} defaultMode="system" modeStorageKey="termoso.theme" noSsr>
       <CssBaseline enableColorScheme />
       <QueryClientProvider client={queryClient}>
         <SnackbarProvider>

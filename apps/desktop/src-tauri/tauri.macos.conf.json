@@ -10,7 +10,6 @@
         "minWidth": 900,
         "minHeight": 600,
         "center": true,
-        "visible": false,
         "resizable": true,
         "decorations": true,
         "titleBarStyle": "Overlay",
