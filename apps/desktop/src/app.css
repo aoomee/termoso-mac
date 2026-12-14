@@ -6,6 +6,18 @@ body,
   overflow: hidden;
 }
 
+/* Keep startup colors in this external stylesheet. An inline <style> in
+   index.html makes Tauri add a style nonce, blocking Emotion's style tags. */
+#root:empty {
+  background: #f3f5f8;
+}
+
+@media (prefers-color-scheme: dark) {
+  #root:empty {
+    background: #0f121a;
+  }
+}
+
 body {
   user-select: none;
   -webkit-user-select: none;
