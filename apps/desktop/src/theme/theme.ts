@@ -632,14 +632,37 @@ export const theme = createTheme({
     },
     MuiAlert: {
       styleOverrides: {
-        root: { borderRadius: 14, fontSize: "0.8125rem", alignItems: "center" },
+        root: {
+          borderRadius: 16,
+          fontSize: "0.8125rem",
+          alignItems: "center",
+          padding: "8px 14px",
+        },
+        icon: { marginRight: 10, padding: 0, fontSize: 18 },
+        message: { padding: 0 },
+        action: {
+          padding: 0,
+          marginRight: -4,
+          display: "flex",
+          alignItems: "center",
+          gap: 4,
+        },
         standard: ({ theme: t }) => ({
           color: t.vars.palette.text.primary,
-          "&.MuiAlert-colorInfo": { backgroundColor: alpha(sky.main, 0.12) },
-          "&.MuiAlert-colorWarning": { backgroundColor: alpha("#F8AA4B", 0.14) },
-          "&.MuiAlert-colorError": { backgroundColor: alpha("#F25E61", 0.14) },
-          "&.MuiAlert-colorSuccess": { backgroundColor: alpha(emerald.main, 0.14) },
+          border: `1px solid ${t.vars.palette.border.light}`,
+          "&.MuiAlert-colorInfo": { backgroundColor: alpha(accent.main, 0.08) },
+          "&.MuiAlert-colorWarning": { backgroundColor: alpha("#F8AA4B", 0.12) },
+          "&.MuiAlert-colorError": { backgroundColor: alpha("#F25E61", 0.11) },
+          "&.MuiAlert-colorSuccess": { backgroundColor: alpha(emerald.main, 0.11) },
         }),
+        outlined: ({ theme: t }) => ({
+          borderRadius: 16,
+          backgroundColor: t.vars.palette.surface.base,
+          color: t.vars.palette.text.primary,
+        }),
+        filled: {
+          "& .MuiAlert-action .MuiIconButton-root": { color: "inherit" },
+        },
       },
     },
     MuiSwitch: {

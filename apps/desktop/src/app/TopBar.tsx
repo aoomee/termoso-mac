@@ -798,7 +798,7 @@ function TopTab({
             color: "text.primary",
           },
           "&:hover .tab-close": { opacity: 1 },
-          "& > svg": { color: active ? "text.primary" : "text.secondary" },
+          "& > svg": { display: "block", color: active ? "text.primary" : "text.secondary" },
         })}
       >
         {icon}

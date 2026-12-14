@@ -14,10 +14,17 @@ export function RestoreBanner() {
   return (
     <Alert
       severity="info"
-      variant="outlined"
+      variant="standard"
       icon={<RestoreRoundedIcon fontSize="inherit" />}
       onClose={dismissPrevious}
-      sx={{ borderRadius: 0, borderLeft: 0, borderRight: 0, borderTop: 0, py: 0 }}
+      sx={{
+        borderRadius: 0,
+        borderLeft: 0,
+        borderRight: 0,
+        borderTop: 0,
+        py: 0.75,
+        px: 2,
+      }}
       action={
         <>
           <Button

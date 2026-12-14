@@ -10,9 +10,16 @@ export function UpdateBanner({ onOpenSettings }: { onOpenSettings: () => void })
   return (
     <Alert
       severity="info"
-      variant="outlined"
+      variant="standard"
       onClose={dismissBanner}
-      sx={{ borderRadius: 0, borderLeft: 0, borderRight: 0, borderTop: 0, py: 0 }}
+      sx={{
+        borderRadius: 0,
+        borderLeft: 0,
+        borderRight: 0,
+        borderTop: 0,
+        py: 0.75,
+        px: 2,
+      }}
       action={
         <>
           <Button size="small" onClick={onOpenSettings}>
