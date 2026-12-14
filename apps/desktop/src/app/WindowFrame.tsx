@@ -41,6 +41,7 @@ export function WindowFrame({ children }: { children: ReactNode }) {
   const radius = square ? 0 : WINDOW_RADIUS;
   useEffect(() => {
     document.documentElement.style.setProperty("--window-radius", `${radius}px`);
+    document.body.style.clipPath = radius > 0 ? `inset(0 round ${radius}px)` : "";
   }, [radius]);
   return (
     <Box

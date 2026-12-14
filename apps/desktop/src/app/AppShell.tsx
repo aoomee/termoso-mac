@@ -37,7 +37,15 @@ import { EmptyState } from "@/components/EmptyState";
 import { LockScreen } from "./LockScreen";
 import { WelcomeScreen } from "@/welcome/WelcomeScreen";
 import { RecoveryPrompt } from "@/account/SignIn";
-import { goToSettings, isHomeTab, isNewTab, isSerialTab, isSftpTab, useNav } from "./navigation";
+import {
+  goToSettings,
+  isHomeTab,
+  isNewTab,
+  isSerialTab,
+  isSftpTab,
+  useNav,
+  type Section,
+} from "./navigation";
 import { NewTabPage } from "./NewTabPage";
 import { SerialPage } from "@/hosts/SerialPage";
 import { startCommands } from "./commands";
@@ -133,6 +141,19 @@ function UnlockedShell() {
   const settings = useSettings();
   const [sidebarWidth, setSidebarWidth] = useState<number>(readSidebarWidth);
   const [resizingSidebar, setResizingSidebar] = useState(false);
+  const [visitedSections, setVisitedSections] = useState<Section[]>(() => [section]);
+  useEffect(() => {
+    if (!home) return;
+    setVisitedSections((prev) => (prev.includes(section) ? prev : [...prev, section]));
+  }, [home, section]);
+  const mountedSections =
+    home && !visitedSections.includes(section) ? [...visitedSections, section] : visitedSections;
+
+  const [visitedSftp, setVisitedSftp] = useState(sftp);
+  useEffect(() => {
+    if (sftp) setVisitedSftp(true);
+  }, [sftp]);
+  const mountSftp = sftp || visitedSftp;
 
   const startSidebarResize = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -268,10 +289,11 @@ function UnlockedShell() {
             flexDirection: "column",
             bgcolor: "surface.base",
             borderRadius: "18px",
-            boxShadow:
-              "0 2px 16px rgba(15, 23, 42, 0.05), 0 0 0 1px var(--mui-palette-border-light)",
+            border: 1,
+            borderColor: "border.light",
             overflow: "hidden",
             position: "relative",
+            contain: "layout paint",
           }}
         >
           {home && <UpdateBanner onOpenSettings={() => goToSettings("updates")} />}
@@ -289,16 +311,18 @@ function UnlockedShell() {
               <TerminalWorkspace tabId={t.id} />
             </Box>
           ))}
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              display: sftp ? "flex" : "none",
-              flexDirection: "column",
-            }}
-          >
-            <SftpPage />
-          </Box>
+          {mountSftp && (
+            <Box
+              sx={{
+                flex: 1,
+                minHeight: 0,
+                display: sftp ? "flex" : "none",
+                flexDirection: "column",
+              }}
+            >
+              <SftpPage />
+            </Box>
+          )}
           {newTab && <NewTabPage />}
           {serial && <SerialPage />}
           <Box
@@ -309,12 +333,78 @@ function UnlockedShell() {
               flexDirection: "column",
             }}
           >
-            {section === "hosts" && <HostsPage />}
-            {section === "forwarding" && <ForwardingPage />}
-            {section === "snippets" && <SnippetsPage />}
-            {section === "keychain" && <KeychainPage />}
-            {section === "knownHosts" && <KnownHostsPage />}
-            {section === "logs" && <LogsPage />}
+            {mountedSections.includes("hosts") && (
+              <Box
+                sx={{
+                  flex: 1,
+                  minHeight: 0,
+                  display: section === "hosts" ? "flex" : "none",
+                  flexDirection: "column",
+                }}
+              >
+                <HostsPage />
+              </Box>
+            )}
+            {mountedSections.includes("forwarding") && (
+              <Box
+                sx={{
+                  flex: 1,
+                  minHeight: 0,
+                  display: section === "forwarding" ? "flex" : "none",
+                  flexDirection: "column",
+                }}
+              >
+                <ForwardingPage />
+              </Box>
+            )}
+            {mountedSections.includes("snippets") && (
+              <Box
+                sx={{
+                  flex: 1,
+                  minHeight: 0,
+                  display: section === "snippets" ? "flex" : "none",
+                  flexDirection: "column",
+                }}
+              >
+                <SnippetsPage />
+              </Box>
+            )}
+            {mountedSections.includes("keychain") && (
+              <Box
+                sx={{
+                  flex: 1,
+                  minHeight: 0,
+                  display: section === "keychain" ? "flex" : "none",
+                  flexDirection: "column",
+                }}
+              >
+                <KeychainPage />
+              </Box>
+            )}
+            {mountedSections.includes("knownHosts") && (
+              <Box
+                sx={{
+                  flex: 1,
+                  minHeight: 0,
+                  display: section === "knownHosts" ? "flex" : "none",
+                  flexDirection: "column",
+                }}
+              >
+                <KnownHostsPage />
+              </Box>
+            )}
+            {mountedSections.includes("logs") && (
+              <Box
+                sx={{
+                  flex: 1,
+                  minHeight: 0,
+                  display: section === "logs" ? "flex" : "none",
+                  flexDirection: "column",
+                }}
+              >
+                <LogsPage />
+              </Box>
+            )}
           </Box>
         </Box>
       </Box>

@@ -585,8 +585,7 @@ export function SplitButton({
           height: sizes.control,
           borderRadius: "999px",
           overflow: "hidden",
-          transition:
-            "border-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
+          transition: "border-color 90ms ease-out",
           ...(contained
             ? {
                 boxShadow: "0 2px 8px rgba(0, 113, 227, 0.22)",

@@ -33,7 +33,7 @@ export function App() {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { retry: false, staleTime: 10_000, refetchOnWindowFocus: false },
+          queries: { retry: false, staleTime: 60_000, refetchOnWindowFocus: false },
         },
       }),
     [],

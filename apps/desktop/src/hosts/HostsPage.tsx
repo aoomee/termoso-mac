@@ -99,7 +99,7 @@ import {
   hasWebDav,
   hostProtocols,
 } from "@/ipc/types";
-import { openTerminal, useTerminal } from "@/terminal/store";
+import { openTerminal, terminalStore, useTerminal } from "@/terminal/store";
 import { useOpenQuick } from "./useOpenQuick";
 import { addToWorkspace, useWorkspaces, workspaceChoices } from "@/terminal/workspaces";
 import { openS3ForHost, openSftpForHost, openWebDavForHost } from "@/sftp/store";
@@ -107,6 +107,8 @@ import {
   goToSerial,
   goToSettingsWith,
   goToSftp,
+  isHomeTab,
+  navStore,
   requestForwardingRule,
   useCreateRequests,
   useEditRequests,
@@ -467,6 +469,7 @@ export function HostsPage() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!isHomeTab(terminalStore.get().activeTabId) || navStore.get().section !== "hosts") return;
       if (isEditable(e.target)) return;
       if (e.key === "Escape" && visibleChecked.size > 0) {
         clearSelection();

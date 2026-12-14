@@ -768,8 +768,7 @@ function TopTab({
           borderColor: active ? "border.light" : "transparent",
           cursor: "default",
           opacity: faded ? 0.4 : 1,
-          transition:
-            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1)",
+          transition: "background-color 90ms ease-out, color 90ms ease-out, border-color 90ms ease-out",
           boxShadow:
             dropSide === "before"
               ? "-2px 0 0 0 var(--mui-palette-primary-main)"

@@ -142,8 +142,7 @@ export function AppMenuButton() {
           borderRadius: "999px",
           color: "text.secondary",
           cursor: "pointer",
-          transition:
-            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1)",
+          transition: "background-color 90ms ease-out, color 90ms ease-out",
           "& svg": { pointerEvents: "none" },
           "&:hover, &[aria-expanded='true']": {
             bgcolor: "action.hover",
@@ -151,7 +150,6 @@ export function AppMenuButton() {
           },
           "&:active": {
             bgcolor: "action.selected",
-            transform: "scale(0.94)",
           },
         }}
         aria-expanded={anchor ? "true" : "false"}

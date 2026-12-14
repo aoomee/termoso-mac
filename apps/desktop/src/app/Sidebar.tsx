@@ -174,8 +174,7 @@ function NavItem({
         height: 34,
         px: 1.5,
         borderRadius: "999px",
-        transition:
-          "background-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1)",
+        transition: "background-color 90ms ease-out, color 90ms ease-out",
         "&.Mui-selected": {
           bgcolor: t.palette.mode === "dark" ? "surface.high" : "surface.base",
           boxShadow:

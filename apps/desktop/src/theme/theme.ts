@@ -241,11 +241,7 @@ export const theme = createTheme({
           paddingInline: 12,
           gap: 6,
           lineHeight: 1.2,
-          transition:
-            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1), opacity 140ms ease",
-          "&:active:not(.Mui-disabled)": {
-            transform: "scale(0.98)",
-          },
+          transition: "background-color 90ms ease-out, border-color 90ms ease-out, color 90ms ease-out",
           "& .MuiButton-startIcon": { marginRight: 0, marginLeft: -2 },
           "& .MuiButton-endIcon": { marginLeft: 0, marginRight: -4 },
           "& .MuiButton-startIcon > *:nth-of-type(1), & .MuiButton-endIcon > *:nth-of-type(1)": {
@@ -309,15 +305,13 @@ export const theme = createTheme({
         root: ({ theme: t }) => ({
           borderRadius: 999,
           color: t.vars.palette.text.secondary,
-          transition:
-            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1)",
+          transition: "background-color 90ms ease-out, color 90ms ease-out",
           "&:hover": {
             backgroundColor: t.vars.palette.action.hover,
             color: t.vars.palette.text.primary,
           },
           "&:active:not(.Mui-disabled)": {
             backgroundColor: t.vars.palette.action.selected,
-            transform: "scale(0.94)",
           },
         }),
         sizeSmall: { width: sizes.control, height: sizes.control, padding: 0 },
@@ -355,8 +349,7 @@ export const theme = createTheme({
           color: t.vars.palette.text.secondary,
           textTransform: "none",
           fontWeight: 500,
-          transition:
-            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
+          transition: "background-color 90ms ease-out, color 90ms ease-out",
           "&.Mui-selected": {
             backgroundColor: t.vars.palette.surface.base,
             color: t.vars.palette.text.primary,
@@ -403,8 +396,7 @@ export const theme = createTheme({
           borderRadius: 14,
           backgroundColor: t.vars.palette.surface.base,
           fontSize: "0.875rem",
-          transition:
-            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
+          transition: "background-color 90ms ease-out, border-color 90ms ease-out",
           "&.MuiInputBase-multiline": { borderRadius: 14, padding: "8.5px 12px" },
           "& .MuiOutlinedInput-notchedOutline": {
             borderColor: t.vars.palette.border.basic,
@@ -462,7 +454,7 @@ export const theme = createTheme({
           fontSize: "0.875rem",
           paddingInline: 10,
           gap: 10,
-          transition: "background-color 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms ease",
+          transition: "background-color 90ms ease-out, color 90ms ease-out",
           "&:active": { backgroundColor: t.vars.palette.action.selected },
           "& .MuiListItemIcon-root": { minWidth: 0, color: t.vars.palette.text.secondary },
           "&.Mui-selected": {
@@ -553,8 +545,7 @@ export const theme = createTheme({
           borderRadius: 12,
           paddingBlock: 5,
           marginBottom: 3,
-          transition:
-            "background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1)",
+          transition: "background-color 90ms ease-out, color 90ms ease-out",
           "&:active": { backgroundColor: t.vars.palette.action.selected },
           "&:last-child": { marginBottom: 0 },
           "&.Mui-selected": {
